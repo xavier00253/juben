@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剧本工坊</title>
+<meta name="claude:search" content="A screenwriting and pre-production workbench: write screenplays in Hollywood format, break scenes into shot lists with hand-drawn storyboard sketches, and plan shooting days with a stripboard-style schedule and call sheets. Clean paper-like editor with a scene sidebar, Final Draft-style Enter/Tab element switching, and project overview with progress. Also known as a script editor, storyboard tool, or shooting schedule planner.">
+
+<meta name="theme-color" content="#f3f1ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="剧本工坊">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script>try{var t=localStorage.getItem('juben:theme')||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-skin',t);}catch(e){}</script>
+<style>
+/* ---------- themes (data-skin on <html>) ---------- */
+:root,:root[data-skin=light]{
+  --bg:#f3f1ec; --panel:#ffffff; --panel2:var(--panel2); --field:var(--field); --hover:var(--hover);
+  --paper:#ffffff; --paper-ink:#111111; --ph:#c4beb3;
+  --ink:#1f1d1a; --on-ink:#ffffff; --ink2:#5c574f; --ink3:#9a948a;
+  --line:#e3dfd6; --line2:#d3cdc1; --line-soft:var(--line-soft); --focus:var(--focus);
+  --accent:#b4472c; --accent-soft:#f6e6e0; --danger:#b42318; --danger-line:#f0c7c2;
+  --ok:#2f7d4f; --ok-soft:#e3f1e8; --ok-line:var(--ok-line); --warn:#9a6b00; --warn-soft:#fbf1d6; --warn-ink:#6b4a00;
+  --info-bg:#e8eef6; --info-ink:#26415f; --topbar:rgba(250,249,246,.94);
+  --strip-line:#d9d4ca; --strip-ed:#fffbea; --strip-in:#eef3fb; --strip-en:#ecf6ef;
+  --sk-bg:#ffffff; --sk-filter:none; --sk-blend:normal; color-scheme:light;
+}
+:root[data-skin=paper]{
+  --bg:#e9dfc8; --panel:#f5ecd7; --panel2:#efe5cd; --field:#ebe0c6; --hover:#e2d6ba;
+  --paper:#f4ead2; --paper-ink:#2e271d; --ph:#bfb193;
+  --ink:#2e271d; --on-ink:#f5ecd7; --ink2:#5f5341; --ink3:#93866c;
+  --line:#ddd0b3; --line2:#cbbc9c; --line-soft:#e6dbc2; --focus:#8d7d5c;
+  --accent-soft:#efd9c8; --danger-line:#e3b8a8; --ok-soft:#dde6c9; --ok-line:#c3d3a9; --warn-soft:#f2e2b3;
+  --info-bg:#e1dfd3; --info-ink:#3b4252; --topbar:rgba(239,229,205,.94);
+  --strip-line:#cbbc9c; --strip-ed:#f6e7b5; --strip-in:#e2e2dc; --strip-en:#dfe6cd;
+  --sk-bg:#f4ead2; --sk-blend:multiply;
+}
+:root[data-skin=green]{
+  --bg:#c3dcc4; --panel:#d5ead4; --panel2:#cde4cc; --field:#c6dec6; --hover:#bad4ba;
+  --paper:#c7edcc; --paper-ink:#1c2a1e; --ph:#8fae92;
+  --ink:#1c2a1e; --on-ink:#d5ead4; --ink2:#405544; --ink3:#6f8a73;
+  --line:#b2cdb3; --line2:#9dbb9f; --line-soft:#c0d9c1; --focus:#5f7f63;
+  --accent:#a8432a; --accent-soft:#e3d6c3; --danger-line:#d9b2a6; --ok-soft:#b8dcc0; --ok-line:#9ccaa7; --warn-soft:#e2e0b5;
+  --info-bg:#bfd6d9; --info-ink:#24434a; --topbar:rgba(205,228,204,.94);
+  --strip-line:#9dbb9f; --strip-ed:#e4e7b6; --strip-in:#bfd3dd; --strip-en:#b3d8bd;
+  --sk-bg:#c7edcc; --sk-blend:multiply;
+}
+:root[data-skin=dark]{
+  --bg:#1b1a18; --panel:#252321; --panel2:#211f1d; --field:#2c2a27; --hover:#312e2a;
+  --paper:#242220; --paper-ink:#dcd5c8; --ph:#5e584f;
+  --ink:#e7e1d7; --on-ink:#1b1a18; --ink2:#b3ab9e; --ink3:#837b6f;
+  --line:#35322e; --line2:#46423c; --line-soft:#2e2b28; --focus:#8a8275;
+  --accent:#de7a57; --accent-soft:#3b2820; --danger:#f0806e; --danger-line:#5a2e27;
+  --ok:#74c495; --ok-soft:#1e3328; --ok-line:#2f5a41; --warn:#e3b354; --warn-soft:#3a2f17; --warn-ink:#ecd193;
+  --info-bg:#1f2a37; --info-ink:#b8cbe3; --topbar:rgba(33,31,29,.94);
+  --strip-line:#5a554d; --strip-ed:#36311d; --strip-in:#1f2836; --strip-en:#1d3026;
+  --sk-bg:#1f1f1f; --sk-filter:invert(.88) hue-rotate(180deg); --sk-blend:normal; color-scheme:dark;
+}
+:root{
+  --radius:10px; --top:52px;
+  --ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --script:"Courier Prime","Courier New",Courier,"Songti SC","STSong","SimSun","PingFang SC",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.hidden{display:none!important}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:var(--topbar);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .home{border:0;background:none;padding:6px 8px;border-radius:8px;color:var(--ink2);white-space:nowrap}
+.topbar .home:hover{background:var(--hover)}
+.topbar .ptitle{font-weight:600;max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;margin-left:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{text-decoration:none;padding:7px 12px;border-radius:8px;color:var(--ink2);white-space:nowrap}
+.tabs a:hover{background:var(--hover)}
+.tabs a.on{background:var(--ink);color:var(--on-ink)}
+.topbar .spacer{flex:1}
+.savestate{font-size:12px;color:var(--ink3);white-space:nowrap}
+.savestate.saving{color:var(--warn)}
+
+/* ---------- generic ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--ink3)}
+.small{font-size:12px}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:7px 13px;line-height:1.2;white-space:nowrap}
+.btn:hover{border-color:var(--ink3);background:var(--panel2)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.btn.primary:hover{background:var(--ink);opacity:.86}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--danger);border-color:var(--danger-line)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.grid{display:grid;gap:14px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--hover);color:var(--ink2);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.banner{border-radius:var(--radius);padding:11px 14px;margin-bottom:14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.banner.info{background:var(--info-bg);color:var(--info-ink)}
+.banner .x{margin-left:auto}
+input.text,textarea.text,select.text{width:100%;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:var(--panel);outline:none}
+input.text:focus,textarea.text:focus,select.text:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+textarea.text{resize:vertical;min-height:70px;line-height:1.55}
+label.f{display:block;font-size:12px;color:var(--ink2);margin:10px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:7px 12px}
+.seg button.on{background:var(--ink);color:var(--on-ink)}
+.empty-hint{padding:40px 10px;text-align:center;color:var(--ink3)}
+.bar{height:6px;border-radius:9px;background:var(--hover);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok);border-radius:9px}
+
+/* ---------- home ---------- */
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.projects{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.pcard{cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s}
+.pcard:hover{border-color:var(--ink3);box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.pcard .t{font-weight:600;font-size:16px;word-break:break-all}
+.pcard .stats{display:flex;gap:12px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+
+/* ---------- overview ---------- */
+.ov-head{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ov-cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:14px}
+.ov-card{cursor:pointer}
+.ov-card:hover{border-color:var(--ink3)}
+.ov-card .big{font-size:26px;font-weight:650;margin:4px 0}
+.ov-card .lines{font-size:13px;color:var(--ink2);line-height:1.7}
+.modlist label{display:flex;align-items:center;gap:8px;padding:5px 0}
+@media (max-width:640px){.ov-head{grid-template-columns:1fr}}
+
+/* ---------- script editor ---------- */
+.sp-layout{display:flex;height:calc(100vh - var(--top));height:calc(100dvh - var(--top))}
+.sp-side{width:250px;flex:0 0 250px;border-right:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;min-height:0}
+.sp-side .hd{padding:12px 12px 8px;display:flex;align-items:center;justify-content:space-between}
+.sp-side .stats{padding:0 12px 10px;font-size:12px;color:var(--ink3)}
+.scenes{overflow-y:auto;flex:1;padding:0 6px 20px}
+.sc-item{display:flex;gap:6px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.4}
+.sc-item:hover{background:var(--hover)}
+.sc-item.on{background:var(--ink);color:var(--on-ink)}
+.sc-item .no{min-width:20px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.sc-item.on .no{color:inherit;opacity:.6}
+.sc-item .h{flex:1;word-break:break-all}
+.sc-item .mv{display:none;gap:2px}
+.sc-item:hover .mv,.sc-item.on .mv{display:flex}
+.sc-item .mv button{border:0;background:rgba(127,127,127,.18);color:inherit;border-radius:5px;padding:0 5px;font-size:12px;line-height:18px}
+.sp-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.sp-tools{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.types{display:flex;gap:3px;flex-wrap:wrap}
+.types button{border:1px solid var(--line2);background:var(--panel);border-radius:7px;padding:4px 9px;font-size:13px}
+.types button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.types button kbd{font-family:var(--ui);font-size:10px;opacity:.55;margin-left:3px}
+.sp-scroll{flex:1;overflow:auto;padding:22px 12px 120px;-webkit-overflow-scrolling:touch}
+.paper{width:8.5in;margin:0 auto;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 30px rgba(0,0,0,.05);padding:1in 1in 1.5in 1.5in;min-height:11in}
+.sp-hint{font-size:12px;color:var(--ink3);padding:6px 12px;border-top:1px solid var(--line);background:var(--panel2)}
+.sp-hint b{color:var(--ink2);font-weight:600}
+.side-toggle{display:none}
+@media (max-width:900px){.thm span{display:none}}
+@media (max-width:900px){
+  .sp-side{position:fixed;left:0;top:var(--top);bottom:0;z-index:40;transform:translateX(-102%);transition:transform .2s;box-shadow:6px 0 24px rgba(0,0,0,.12)}
+  .sp-side.open{transform:none}
+  .side-toggle{display:inline-block}
+}
+
+/* screenplay typography (shared by editor & print) */
+.sp,.pg-body{font-family:var(--script);font-size:12pt;line-height:1.25;color:var(--paper-ink)}
+.sp{outline:none;counter-reset:sc;min-height:6in;caret-color:var(--accent)}
+.el{position:relative;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;min-height:1.25em}
+.el[data-t=scene]{margin-top:2.5em;font-weight:700;text-transform:uppercase}
+.el[data-t=action]{margin-top:1.25em}
+.el[data-t=character]{margin-top:1.25em;margin-left:2.2in;text-transform:uppercase}
+.el[data-t=paren]{margin-left:1.6in;max-width:2.3in}
+.el[data-t=dialogue]{margin-left:1in;max-width:3.5in}
+.el[data-t=transition]{margin-top:1.25em;text-align:right;text-transform:uppercase}
+.sp>.el:first-child,.pg-body>.el:first-child{margin-top:0}
+.sp .el[data-t=scene]{counter-increment:sc}
+.sp .el[data-t=scene]::after{content:counter(sc);position:absolute;left:-.75in;top:0;color:var(--ink3);font-weight:400}
+.sp .el.empty::before{content:attr(data-ph);position:absolute;left:0;top:0;color:var(--ph);pointer-events:none;font-weight:400;text-transform:none;white-space:nowrap}
+.sp .el[data-t=transition].empty::before{left:auto;right:0}
+.sp .el.cur{background:linear-gradient(90deg,rgba(180,71,44,.05),rgba(180,71,44,0))}
+.ac-pop{position:absolute;z-index:60;background:var(--panel);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:4px;min-width:140px;font-family:var(--ui);font-size:14px}
+.ac-pop div{padding:5px 10px;border-radius:6px;cursor:pointer}
+.ac-pop div.on,.ac-pop div:hover{background:var(--accent-soft);color:var(--accent)}
+.ac-pop .tip{font-size:11px;color:var(--ink3);padding:2px 10px 4px;cursor:default;background:none!important}
+
+/* ---------- setting ---------- */
+.set-grid{grid-template-columns:1fr;gap:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:500;color:var(--ink2);font-size:12px;padding:6px 6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:4px 4px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.tbl input,.tbl textarea{width:100%;border:1px solid transparent;border-radius:6px;padding:6px 7px;background:transparent;outline:none;resize:none;line-height:1.45}
+.tbl input:hover,.tbl textarea:hover{border-color:var(--line)}
+.tbl input:focus,.tbl textarea:focus{border-color:var(--focus);background:var(--panel)}
+.tbl .num{font-size:12px;color:var(--ink3);white-space:nowrap;padding-top:10px}
+.tbl .act{width:34px;text-align:right}
+.xbtn{border:0;background:none;color:var(--ink3);font-size:16px;padding:4px 6px;border-radius:6px}
+.xbtn:hover{background:var(--accent-soft);color:var(--danger)}
+@media (max-width:700px){
+  .tbl.resp thead{display:none}
+  .tbl.resp tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:6px 0}
+  .tbl.resp td{border:0}
+  .tbl.resp td.wide{grid-column:1 / -1}
+}
+
+/* ---------- board ---------- */
+.bd-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bd-scene{margin-bottom:26px}
+.bd-sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:2px solid var(--ink);margin-bottom:10px;position:sticky;top:var(--top);background:var(--bg);z-index:5}
+.bd-sh .no{font-weight:700;font-size:16px}
+.bd-sh .h{font-weight:600;flex:1;min-width:160px}
+.bd-text{background:var(--paper);border:1px dashed var(--line2);border-radius:8px;padding:12px 14px;margin-bottom:12px;max-height:280px;overflow:auto}
+.bd-text .pg-body{font-size:10.5pt}
+.bd-text .el[data-t=character]{margin-left:1.4in}
+.bd-text .el[data-t=dialogue]{margin-left:.6in}
+.bd-text .el[data-t=paren]{margin-left:1in}
+.shot{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.shot.done{border-color:var(--ok-line)}
+.frame{flex:0 0 var(--fw,300px);width:var(--fw,300px);background:var(--sk-bg);border:1.5px solid var(--line2);border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;color:var(--ink3);font-size:13px;align-self:flex-start}
+.frame img{width:100%;height:100%;object-fit:contain;display:block}
+.frame:hover{border-color:var(--accent)}
+.frame .pen{position:absolute;right:6px;bottom:6px;background:var(--panel);opacity:.92;border-radius:6px;padding:2px 6px;font-size:12px;color:var(--ink2)}
+.sf{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.sf .r1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.shotno{font-weight:700;font-size:16px;min-width:44px;font-variant-numeric:tabular-nums}
+.sf input,.sf textarea,.sf select{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel);outline:none}
+.sf input:focus,.sf textarea:focus{border-color:var(--focus)}
+.sf .w-size{width:92px}.sf .w-move{width:92px}.sf .w-angle{width:84px}.sf .w-dur{width:64px}
+.sf textarea{width:100%;resize:vertical;min-height:44px;line-height:1.45}
+.sf .note{width:100%}
+.sf .acts{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.sf .acts select{font-size:12px;padding:3px 6px;max-width:160px}
+.donechk{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink2);margin-left:auto}
+@media (max-width:680px){.shot{flex-direction:column}.frame{width:100%;flex-basis:auto}}
+
+.wrap.wide{max-width:1400px}
+/* sheet (画板) */
+.sheet-tools{position:sticky;top:var(--top);z-index:8;background:var(--bg);display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.sheet-tools .sep{width:1px;height:22px;background:var(--line2);margin:0 2px}
+.swb{width:24px;height:24px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line2);padding:0}
+.swb.on{box-shadow:0 0 0 2px var(--ink)}
+.pgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(var(--pw,250px),1fr));margin-bottom:6px}
+.pnl{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pnl.done{border-color:var(--ok-line)}
+.pnl-hd{display:flex;gap:4px;align-items:center}
+.pnl-hd b{min-width:34px;font-variant-numeric:tabular-nums}
+.pnl-in{display:flex;gap:4px;flex:1;min-width:0}
+.pgrid.narrow .pnl-hd{flex-wrap:wrap}
+.pgrid.narrow .pnl-x{margin-left:auto}
+.pgrid.narrow .pnl-in{order:3;flex-basis:100%}
+.pnl-hd input{width:0;flex:1;min-width:0;border:1px solid transparent;border-radius:5px;padding:3px 6px;font-size:12px;background:var(--field);outline:none}
+.pnl-hd input:focus,.pnl textarea:focus{border-color:var(--focus);background:var(--panel)}
+.pnl-x{border:0;background:none;color:var(--ink3);font-size:15px;padding:2px 6px;border-radius:5px}
+.pnl-x:hover{background:var(--hover);color:var(--ink)}
+.pnl-fr{position:relative;border:1.5px solid var(--line2);background:var(--sk-bg);cursor:crosshair;overflow:hidden;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pnl-fr.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(180,71,44,.15)}
+.pnl-fr img,.pnl-fr canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#sheet.finger .pnl-fr{touch-action:none}
+#sheet .bd-sh{position:static}
+.pnl textarea{border:1px solid transparent;background:var(--field);border-radius:5px;padding:4px 7px;font-size:13px;resize:none;line-height:1.4;outline:none;width:100%}
+/* shot list (镜头表) */
+.sl-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);-webkit-overflow-scrolling:touch}
+.sl{width:100%;min-width:980px;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.sl th{text-align:left;font-weight:500;color:var(--ink2);font-size:12px;padding:8px 8px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.sl td{border-bottom:1px solid var(--line-soft);padding:2px 3px;vertical-align:top}
+.sl .c{text-align:center;vertical-align:middle}
+.sl input,.sl textarea{width:100%;border:1px solid transparent;border-radius:5px;padding:6px 6px;background:transparent;resize:none;line-height:1.45;outline:none;display:block}
+.sl input[type=checkbox]{width:auto;display:inline-block}
+.sl input:hover,.sl textarea:hover{border-color:var(--line)}
+.sl input:focus,.sl textarea:focus{border-color:var(--focus);background:var(--panel)}
+.sl td.no{font-weight:700;padding:9px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sl tr.sl-sc td{background:var(--field);padding:7px 10px;border-bottom:1px solid var(--line);border-top:8px solid var(--panel)}
+.sl tr.sl-sc .no{font-weight:700;margin-right:6px}
+.sl tr.sl-sc .h{font-weight:600}
+.sl tr.done td:not(.c){opacity:.5}
+.cs-tbl tr.cs-sc td{background:#eee;font-weight:700}
+
+/* sketches follow the theme on screen only (saved images stay white paper, black ink) */
+.frame img,.pnl-fr img,.pnl-fr canvas,.sk-box canvas{filter:var(--sk-filter);mix-blend-mode:var(--sk-blend)}
+:root[data-skin=dark] [data-sh="color:#111111"],:root[data-skin=dark] .sk-bar [data-color="#111111"]{background:#e4e0d8!important}
+/* theme picker */
+.theme-opts{display:grid;gap:8px}
+.topt{display:grid;grid-template-columns:auto 72px 1fr;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line2);background:var(--panel);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.topt.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tsw{width:52px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid rgba(127,127,127,.35)}
+.tsw i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(127,127,127,.35)}
+
+/* sketch overlay */
+.sk{position:fixed;inset:0;z-index:100;background:#2a2825;display:flex;flex-direction:column;touch-action:none}
+.sk-bar{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#1d1b19;color:#eee;flex-wrap:wrap}
+.sk-bar .sep{width:1px;height:22px;background:#444;margin:0 4px}
+.sk-bar button{border:1px solid #444;background:#2f2c29;color:#eee;border-radius:8px;padding:6px 10px;font-size:14px}
+.sk-bar button.on{background:#eee;color:#111;border-color:#eee}
+.sk-bar .sw{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid #555}
+.sk-bar .sw.on{outline:2px solid #fff;outline-offset:2px}
+.sk-bar .title{font-size:14px;color:#bbb;margin-right:6px}
+.sk-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:14px;min-height:0}
+.sk-box{position:relative;background:var(--sk-bg);box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.sk-box canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sk-guides{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(to right,transparent calc(33.333% - .5px),rgba(180,71,44,.35) calc(33.333% - .5px),rgba(180,71,44,.35) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(180,71,44,.35) calc(66.666% - .5px),rgba(180,71,44,.35) calc(66.666% + .5px),transparent calc(66.666% + .5px)),
+  linear-gradient(to bottom,transparent calc(33.333% - .5px),rgba(180,71,44,.35) calc(33.333% - .5px),rgba(180,71,44,.35) calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),rgba(180,71,44,.35) calc(66.666% - .5px),rgba(180,71,44,.35) calc(66.666% + .5px),transparent calc(66.666% + .5px))}
+.sk-info{color:#999;font-size:12px;text-align:center;padding:0 0 8px}
+
+/* ---------- schedule ---------- */
+.sch-sum{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--ink2)}
+.sch-sum b{color:var(--ink);font-size:18px}
+.day{margin-bottom:16px}
+.day-hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.day-hd .dn{font-weight:700;font-size:16px;min-width:52px}
+.day-hd input{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--panel)}
+.day-hd .loc{flex:1;min-width:140px}
+.day-meta{font-size:13px;color:var(--ink2);line-height:1.7;margin:6px 0 8px}
+.strip{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--strip-line);border-radius:7px;padding:8px 10px;margin-bottom:6px;background:var(--panel);font-size:14px}
+.strip.ie-int.tod-day{border-left-color:var(--strip-line);background:var(--panel)}
+.strip.ie-ext.tod-day{border-left-color:#e2b93b;background:var(--strip-ed)}
+.strip.ie-int.tod-night{border-left-color:#5a7fc0;background:var(--strip-in)}
+.strip.ie-ext.tod-night{border-left-color:#3f8f5f;background:var(--strip-en)}
+.strip.done{opacity:.6}
+.strip.done .sinfo .h{text-decoration:line-through}
+.strip .sno{font-weight:700;min-width:34px;font-variant-numeric:tabular-nums}
+.strip .sinfo{flex:1;min-width:0}
+.strip .sinfo .h{font-weight:600}
+.strip .sinfo .m{font-size:12px;color:var(--ink2);margin-top:2px}
+.strip .ops{display:flex;gap:3px;align-items:center}
+.strip select{font-size:12px;padding:3px 5px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);max-width:120px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-bottom:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+
+/* ---------- modal / toast ---------- */
+.mask{position:fixed;inset:0;background:rgba(20,18,15,.38);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--panel);border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.modal h3{font-size:17px;margin-bottom:10px}
+.modal .body{font-size:14px;line-height:1.6;color:var(--ink2)}
+.modal .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1f1d1a;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;text-align:center}
+
+/* ---------- print preview ---------- */
+.pv-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:var(--top);z-index:20}
+.sheets{padding:20px 0 60px}
+.sheet{position:relative;background:#fff;color:#111;margin:0 auto 18px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 8px 30px rgba(0,0,0,.06);overflow:hidden}
+.sheet .pnum{position:absolute;top:.5in;font-family:var(--script);font-size:12pt}
+.sheet .pg-body{position:absolute;color:#111}
+.sheet .pg-body .el[data-t=scene] .sn{position:absolute;top:0;font-weight:400}
+.titlepage{position:absolute;inset:0;font-family:var(--script);font-size:12pt}
+.titlepage .tt{position:absolute;left:0;right:0;top:3.4in;text-align:center;font-weight:700;font-size:14pt;text-transform:uppercase;padding:0 1in}
+.titlepage .by{position:absolute;left:0;right:0;top:4.3in;text-align:center;line-height:1.8}
+.titlepage .ft{position:absolute;left:1.5in;bottom:1in;line-height:1.6}
+.measure{position:absolute!important;left:-10000px;top:0;visibility:hidden}
+.doc{background:#fff;margin:0 auto 18px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 8px 30px rgba(0,0,0,.06);padding:.5in;font-size:10pt;color:#111}
+.doc h1{font-size:16pt;margin-bottom:2px}
+.doc .sub{color:#666;margin-bottom:12px;font-size:9.5pt}
+.bp-scene{break-inside:avoid-page;margin-top:12px}
+.bp-scene>.hd{font-weight:700;border-bottom:1.5px solid #111;padding-bottom:3px;margin-bottom:8px;font-size:10.5pt}
+.bp-grid{display:grid;gap:10px}
+.bp-shot{break-inside:avoid;font-size:9pt;line-height:1.4}
+.bp-shot .fr{border:1px solid #888;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bp-shot .fr img{width:100%;height:100%;object-fit:contain}
+.bp-shot .meta{display:flex;gap:6px;margin:3px 0 1px;font-weight:600}
+.bp-shot .meta span:first-child{min-width:28px}
+.cs-day{break-inside:avoid-page;margin-bottom:18px}
+.cs-day.newpage{break-before:page}
+.cs-day:first-child{break-before:auto}
+.cs-hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:6px}
+.cs-hd b{font-size:13pt}
+.cs-tbl{width:100%;border-collapse:collapse;font-size:9pt}
+.cs-tbl th,.cs-tbl td{border:1px solid #bbb;padding:4px 5px;text-align:left;vertical-align:top}
+.cs-tbl th{background:#f2f2f2;font-weight:600}
+.cs-note{margin-top:6px;font-size:9pt;line-height:1.6;white-space:pre-wrap}
+
+@media print{
+  html,body{background:#fff}
+  .noprint,.topbar,.pv-tools,.toast,.mask,.ac-pop{display:none!important}
+  .sheets{padding:0;zoom:1!important}
+  .sheet,.doc{box-shadow:none;margin:0}
+  .sheet{break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .doc{padding:0;width:auto!important}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>剧本工坊需要开启 JavaScript 才能使用。</noscript>
+<script>
+'use strict';
+(() => {
+const VERSION = '1.2.0';
+const PREVIEW = !!window.JUBEN_PREVIEW;
+const PREVIEW_MSG = '预览版里不能导出和打印，部署到 GitHub Pages 的正式版可以';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const app = () => $('#app');
+const view = () => $('#view');
+const isCoarse = () => matchMedia('(pointer: coarse)').matches;
+
+function fmtTime(ts) {
+  if (!ts) return '从未';
+  const d = new Date(ts), now = new Date();
+  const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (d.toDateString() === now.toDateString()) return `今天 ${hm}`;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return `昨天 ${hm}`;
+  return `${d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '年' : ''}${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+}
+function stamp() { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`; }
+const safeName = s => (String(s || '').replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 40)) || '未命名';
+function dateLabel(v) {
+  if (!v) return '日期未定';
+  const d = new Date(v + 'T00:00:00'); if (isNaN(d)) return v;
+  return `${d.getMonth() + 1}月${d.getDate()}日 周${'日一二三四五六'[d.getDay()]}`;
+}
+
+/* ================= constants ================= */
+const TYPES = ['scene', 'action', 'character', 'paren', 'dialogue', 'transition'];
+const TNAME = {scene:'场景', action:'动作', character:'角色', paren:'括号', dialogue:'对白', transition:'转场'};
+const NEXT = {scene:'action', action:'action', character:'dialogue', paren:'dialogue', dialogue:'action', transition:'scene'};
+const PH = {scene:'内景. 地点 - 日', action:'动作 / 画面描述', character:'角色名', paren:'（语气、动作）', dialogue:'对白', transition:'切至：'};
+const SCENE_RE = /^\s*(内外景|外内景|内\s*[\/／]\s*外景?|外\s*[\/／]\s*内景?|内景|外景|INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT|I\s*\/\s*E[.\s]|INT[.\s]|EXT[.\s]|EST[.\s])/i;
+const TRANS_RE = /^\s*(切至|切到|跳切|硬切|淡入|淡出|渐隐|渐显|叠化|划至|闪回|闪白|黑场|CUT TO|SMASH CUT|MATCH CUT|JUMP CUT|FADE IN|FADE OUT|FADE TO|DISSOLVE TO)/i;
+const TOD_RE = /^(日|夜|晨|晚|白天|夜晚|夜间|清晨|早晨|早上|上午|下午|中午|午后|黄昏|傍晚|深夜|凌晨|日\s*[\/／]\s*夜|DAY|NIGHT|MORNING|EVENING|AFTERNOON|DUSK|DAWN|CONTINUOUS|LATER|连续|稍后|同时)$/i;
+const NIGHT_RE = /夜|晚|深夜|凌晨|NIGHT|EVENING/i;
+const ASPECTS = {'16:9':[16, 9], '2.39:1':[2.39, 1], '4:3':[4, 3], '1:1':[1, 1], '9:16':[9, 16]};
+const ASPECT_NAME = {'16:9':'16:9 横屏', '2.39:1':'2.39:1 电影宽银幕', '4:3':'4:3', '1:1':'1:1 方形', '9:16':'9:16 竖屏（短视频）'};
+const FRAME_W = {'16:9':300, '2.39:1':330, '4:3':260, '1:1':210, '9:16':150};
+const STATUSES = ['构思', '写剧本', '分镜', '筹备', '拍摄中', '后期', '已完成'];
+const MODS = [{k:'overview', n:'总览'}, {k:'script', n:'剧本'}, {k:'setting', n:'设定'}, {k:'board', n:'分镜'}, {k:'schedule', n:'执行表'}];
+const PAPER = {
+  letter: {w:8.5, h:11, ml:1.5, mr:1, mt:1, mb:1, css:'8.5in 11in', land:'11in 8.5in', name:'US Letter（好莱坞标准）'},
+  a4: {w:8.27, h:11.69, ml:1.4, mr:0.87, mt:1, mb:1, css:'210mm 297mm', land:'297mm 210mm', name:'A4'}
+};
+const LPP = 43; // 估算：每页行数（12pt、1.25 行高）
+const SIZES = ['大远景', '远景', '全景', '中景', '中近景', '近景', '特写', '大特写'];
+const MOVES = ['固定', '推', '拉', '摇', '移', '跟', '升', '降', '甩', '环绕', '手持', '变焦', '升格', '延时'];
+const ANGLES = ['平视', '俯拍', '仰拍', '顶拍', '过肩', '主观', '荷兰角'];
+
+/* ================= storage ================= */
+const Store = {
+  kind: 'mem', db: null, mem: new Map(), memMeta: {},
+  async init() {
+    try {
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open('juben', 1);
+        r.onupgradeneeded = () => {
+          const db = r.result;
+          if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', {keyPath: 'id'});
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+        };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+        r.onblocked = () => rej(new Error('blocked'));
+      });
+      this.kind = 'idb';
+    } catch (e) {
+      try { localStorage.setItem('juben:t', '1'); localStorage.removeItem('juben:t'); this.kind = 'ls'; } catch (e2) { this.kind = 'mem'; }
+    }
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  },
+  tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction(store, mode);
+      const req = fn(t.objectStore(store));
+      t.oncomplete = () => res(req ? req.result : undefined);
+      t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  },
+  lsAll() { try { return JSON.parse(localStorage.getItem('juben:projects') || '{}'); } catch (e) { return {}; } },
+  async all() {
+    if (this.kind === 'idb') return (await this.tx('projects', 'readonly', s => s.getAll())) || [];
+    if (this.kind === 'ls') return Object.values(this.lsAll());
+    return [...this.mem.values()].map(x => JSON.parse(JSON.stringify(x)));
+  },
+  async get(id) {
+    if (this.kind === 'idb') return await this.tx('projects', 'readonly', s => s.get(id));
+    if (this.kind === 'ls') return this.lsAll()[id];
+    const v = this.mem.get(id); return v ? JSON.parse(JSON.stringify(v)) : undefined;
+  },
+  async put(p) {
+    if (this.kind === 'idb') return this.tx('projects', 'readwrite', s => s.put(p));
+    if (this.kind === 'ls') { const a = this.lsAll(); a[p.id] = p; localStorage.setItem('juben:projects', JSON.stringify(a)); return; }
+    this.mem.set(p.id, JSON.parse(JSON.stringify(p)));
+  },
+  async del(id) {
+    if (this.kind === 'idb') return this.tx('projects', 'readwrite', s => s.delete(id));
+    if (this.kind === 'ls') { const a = this.lsAll(); delete a[id]; localStorage.setItem('juben:projects', JSON.stringify(a)); return; }
+    this.mem.delete(id);
+  },
+  async getMeta(k) {
+    try {
+      if (this.kind === 'idb') return await this.tx('meta', 'readonly', s => s.get(k));
+      if (this.kind === 'ls') return JSON.parse(localStorage.getItem('juben:meta:' + k) || 'null');
+    } catch (e) {}
+    return this.memMeta[k];
+  },
+  async setMeta(k, v) {
+    try {
+      if (this.kind === 'idb') return await this.tx('meta', 'readwrite', s => s.put(v, k));
+      if (this.kind === 'ls') return localStorage.setItem('juben:meta:' + k, JSON.stringify(v));
+    } catch (e) {}
+    this.memMeta[k] = v;
+  }
+};
+
+/* ================= state & saving ================= */
+const S = {cur: null, view: '', saveT: null, pending: false, boardFilter: 'all', boardView: 'cards', textOpen: new Set(), po: {cover: true, sceneNo: true, dayPage: false}};
+function touch() { if (!S.cur) return; S.cur.updatedAt = Date.now(); scheduleSave(); }
+function scheduleSave() { S.pending = true; setSaveState('保存中…', true); clearTimeout(S.saveT); S.saveT = setTimeout(flushSave, 450); }
+async function flushSave() {
+  clearTimeout(S.saveT);
+  if (!S.pending || !S.cur) return;
+  S.pending = false;
+  try { await Store.put(S.cur); setSaveState(Store.kind === 'mem' ? '⚠︎ 仅临时保存' : '已保存'); }
+  catch (e) { S.pending = true; setSaveState('保存失败', true); toast('保存失败：' + (e && e.message || e)); }
+}
+function setSaveState(t, busy) { const el = $('#savestate'); if (el) { el.textContent = t; el.classList.toggle('saving', !!busy); } }
+
+function blankProject(title, mode, aspect) {
+  const now = Date.now(), full = mode === 'full';
+  return fixProject({
+    id: uid(), title: title || '未命名项目', author: '', mode, status: '写剧本', aspect: aspect || '16:9', paper: 'letter',
+    createdAt: now, updatedAt: now, lastExportAt: 0,
+    modules: {setting: full, board: full, schedule: full},
+    script: {blocks: [{id: uid(), t: 'scene', x: ''}]},
+    setting: {logline: '', outline: '', characters: [], props: []},
+    board: {shots: []}, schedule: {days: []}
+  });
+}
+function fixProject(p) {
+  p = p || {};
+  p.id = p.id || uid(); p.title = p.title || '未命名项目'; p.author = p.author || '';
+  p.status = STATUSES.includes(p.status) ? p.status : '写剧本';
+  if (!ASPECTS[p.aspect]) p.aspect = '16:9';
+  if (!PAPER[p.paper]) p.paper = 'letter';
+  p.createdAt = p.createdAt || Date.now(); p.updatedAt = p.updatedAt || p.createdAt; p.lastExportAt = p.lastExportAt || 0;
+  p.modules = Object.assign({setting: false, board: false, schedule: false}, p.modules || {});
+  p.mode = (p.modules.setting || p.modules.board || p.modules.schedule) ? 'full' : 'simple';
+  p.script = p.script || {};
+  if (!Array.isArray(p.script.blocks) || !p.script.blocks.length) p.script.blocks = [{id: uid(), t: 'scene', x: ''}];
+  p.script.blocks.forEach(b => { b.id = b.id || uid(); if (!TYPES.includes(b.t)) b.t = 'action'; b.x = String(b.x ?? ''); });
+  p.setting = Object.assign({logline: '', outline: '', characters: [], props: []}, p.setting || {});
+  p.setting.characters.forEach(c => { c.id = c.id || uid(); });
+  p.setting.props.forEach(c => { c.id = c.id || uid(); });
+  p.board = Object.assign({shots: []}, p.board || {});
+  p.board.shots.forEach(s => { s.id = s.id || uid(); });
+  p.schedule = Object.assign({days: []}, p.schedule || {});
+  p.schedule.days.forEach(d => { d.id = d.id || uid(); d.items = d.items || []; });
+  return p;
+}
+
+/* ================= script analysis ================= */
+const cleanName = s => String(s || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s+/g, ' ').trim();
+function textPx(s) { let w = 0; for (const ch of s) w += /[⺀-鿿豈-﫿＀-￯　-〿]/.test(ch) ? 16 : 9.6; return w; }
+const WIDTH_PX = {scene: 576, action: 576, transition: 576, character: 360, paren: 220, dialogue: 336};
+const GAP_LINES = {scene: 2, action: 1, character: 1, transition: 1, paren: 0, dialogue: 0};
+function estLines(b) { const x = b.x.trim(); if (!x) return 0; return Math.max(1, Math.ceil(textPx(x) / WIDTH_PX[b.t])) + GAP_LINES[b.t]; }
+function parseHeading(h) {
+  const s = String(h || '').trim();
+  let ie = '', tod = '', todLabel = '', loc = s;
+  const m = s.match(/^\s*(内外景|外内景|内\s*[\/／]\s*外景?|外\s*[\/／]\s*内景?|内景|外景|INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\s*\/\s*E\.?|INT\.?|EXT\.?)\s*[.。．、:：\s]*/i);
+  if (m) {
+    const k = m[1].toUpperCase().replace(/\s/g, '');
+    ie = /^(内外|外内|内[\/／]|外[\/／]|INT\.?\/|EXT\.?\/|I\/E)/.test(k) ? 'ie' : (/^(内|INT)/.test(k) ? 'int' : 'ext');
+    loc = s.slice(m[0].length);
+  }
+  const t = loc.match(/\s*[-–—－|｜]+\s*([^-–—－|｜]+)$/);
+  if (t && TOD_RE.test(t[1].trim())) { todLabel = t[1].trim(); loc = loc.slice(0, t.index); }
+  else {
+    const t2 = loc.match(/[\s·•、,，]+([^\s·•、,，]+)$/);
+    if (t2 && TOD_RE.test(t2[1])) { todLabel = t2[1]; loc = loc.slice(0, t2.index); }
+  }
+  if (todLabel) tod = NIGHT_RE.test(todLabel) ? 'night' : 'day';
+  return {ie, tod, todLabel, loc: loc.replace(/[\s.。．\-–—]+$/, '').trim()};
+}
+const IE_LABEL = {int: '内', ext: '外', ie: '内外', '': ''};
+function countWords(B) {
+  let n = 0;
+  for (const b of B) {
+    const s = b.x;
+    n += (s.match(/[㐀-鿿豈-﫿]/g) || []).length;
+    n += (s.replace(/[㐀-鿿豈-﫿]/g, ' ').match(/[A-Za-z0-9’']+/g) || []).length;
+  }
+  return n;
+}
+function analyze(p) {
+  const B = p.script.blocks, scenes = [], names = new Map();
+  let cur = null, lines = 0;
+  B.forEach((b, i) => {
+    if (b.t === 'scene') {
+      if (cur) cur.end = i;
+      cur = {id: b.id, no: scenes.length + 1, heading: b.x.trim(), start: i, end: B.length, chars: new Set(), lines: 0, firstAction: ''};
+      scenes.push(cur);
+    }
+    const L = estLines(b); lines += L;
+    if (b.t === 'character') { const n = cleanName(b.x); if (n) names.set(n, (names.get(n) || 0) + 1); }
+    if (cur) {
+      cur.lines += L;
+      if (b.t === 'character') { const n = cleanName(b.x); if (n) cur.chars.add(n); }
+      if (b.t === 'action' && !cur.firstAction && b.x.trim()) cur.firstAction = b.x.trim();
+    }
+  });
+  scenes.forEach(s => { Object.assign(s, parseHeading(s.heading)); s.chars = [...s.chars]; s.eighths = Math.max(1, Math.round(s.lines / LPP * 8)); });
+  const byId = new Map(scenes.map(s => [s.id, s]));
+  const pages = lines / LPP;
+  return {scenes, byId, names, pages, pagesLabel: (Math.round(pages * 10) / 10).toString(), words: countWords(B)};
+}
+function eighthsLabel(e) { const w = Math.floor(e / 8), r = e % 8; return w ? (r ? `${w} ${r}/8` : `${w}`) : `${r}/8`; }
+function knownNames(p, exceptId) {
+  const s = new Set();
+  p.script.blocks.forEach(b => { if (b.t === 'character' && b.id !== exceptId) { const n = cleanName(b.x); if (n) s.add(n); } });
+  p.setting.characters.forEach(c => { const n = cleanName(c.name); if (n) s.add(n); });
+  return s;
+}
+
+/* ================= UI helpers ================= */
+let toastT;
+function toast(msg) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+function modal({title, body = '', buttons = [{label: '好', value: true, primary: true}], onOpen}) {
+  return new Promise(res => {
+    const m = document.createElement('div'); m.className = 'mask';
+    m.innerHTML = `<div class="modal" role="dialog"><h3>${title}</h3><div class="body">${body}</div><div class="btns">${buttons.map((b, i) => `<button class="btn ${b.primary ? 'primary' : ''} ${b.danger ? 'danger' : ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+    document.body.appendChild(m);
+    const close = v => { m.remove(); document.removeEventListener('keydown', kd, true); res({value: v, root: m}); };
+    m.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) close(buttons[+b.dataset.i].value); else if (e.target === m) close(null); });
+    const kd = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); close(null); }
+      else if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target.tagName !== 'TEXTAREA') {
+        const pi = buttons.findIndex(b => b.primary); if (pi >= 0) { e.preventDefault(); e.stopPropagation(); close(buttons[pi].value); }
+      }
+    };
+    document.addEventListener('keydown', kd, true);
+    onOpen && onOpen(m);
+  });
+}
+async function confirmBox(title, body, okLabel = '确定', danger = false) {
+  return (await modal({title, body, buttons: [{label: '取消', value: false}, {label: okLabel, value: true, primary: !danger, danger}]})).value === true;
+}
+function autogrow(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+function canShareFiles() { try { return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.json', {type: 'application/json'})]})); } catch (e) { return false; } }
+async function saveFile(name, text, mime, share) {
+  if (PREVIEW) { toast(PREVIEW_MSG); return false; }
+  if (share) {
+    try {
+      const f = new File([text], name, {type: mime});
+      if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f]}); return true; }
+    } catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  const url = URL.createObjectURL(new Blob([text], {type: mime}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 5000);
+  return true;
+}
+function pickFile(accept) {
+  return new Promise(res => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.style.display = 'none';
+    i.onchange = () => { res(i.files[0] || null); i.remove(); };
+    document.body.appendChild(i); i.click();
+  });
+}
+
+/* ================= themes ================= */
+const THEMES = [
+  {k: 'light', n: '暖白', d: '默认', sw: ['#f3f1ec', '#ffffff', '#1f1d1a']},
+  {k: 'paper', n: '米黄', d: '像旧纸，亮度最柔和', sw: ['#e9dfc8', '#f4ead2', '#2e271d']},
+  {k: 'green', n: '豆沙绿', d: '常见的护眼绿', sw: ['#c3dcc4', '#c7edcc', '#1c2a1e']},
+  {k: 'dark', n: '深色', d: '夜里写东西用，分镜草图会反色显示', sw: ['#1b1a18', '#242220', '#e7e1d7']},
+  {k: 'auto', n: '跟随系统', d: '系统切到深色模式时自动变深', sw: null}
+];
+let themePref = 'light';
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(pref) {
+  themePref = THEMES.some(t => t.k === pref) ? pref : 'light';
+  const skin = themePref === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : themePref;
+  document.documentElement.setAttribute('data-skin', skin);
+  const m = $('meta[name="theme-color"]');
+  if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f3f1ec';
+  try { localStorage.setItem('juben:theme', themePref); } catch (e) {}
+}
+try { darkMQ.addEventListener('change', () => { if (themePref === 'auto') applyTheme('auto'); }); } catch (e) {}
+function themeDialog() {
+  const sw = t => t.sw ? `<span class="tsw" style="background:${t.sw[0]}"><i style="background:${t.sw[1]}"></i><i style="background:${t.sw[2]}"></i></span>`
+    : `<span class="tsw" style="background:linear-gradient(135deg,#f3f1ec 50%,#1b1a18 50%)"></span>`;
+  return modal({
+    title: '主题颜色',
+    body: `<div class="theme-opts">${THEMES.map(t => `<button class="topt ${t.k === themePref ? 'on' : ''}" data-tk="${t.k}">${sw(t)}<b>${t.n}</b><span class="small muted">${t.d}</span></button>`).join('')}</div>
+      <div class="small muted" style="margin-top:10px;line-height:1.6">只改屏幕上的颜色。打印和导出的 PDF、存下来的分镜草图都还是白纸黑字。</div>`,
+    buttons: [{label: '完成', value: true, primary: true}],
+    onOpen(m) {
+      m.addEventListener('click', e => {
+        const b = e.target.closest('[data-tk]'); if (!b) return;
+        applyTheme(b.dataset.tk); Store.setMeta('theme', themePref);
+        $$('[data-tk]', m).forEach(x => x.classList.toggle('on', x === b));
+      });
+    }
+  });
+}
+
+/* ================= router ================= */
+function go(h) { if (location.hash === h) route(); else location.hash = h; }
+async function leaveView() {
+  if (S.view === 'script' && ED.root) { ED.sync(); ED.acHide(); }
+  if (S.view === 'board') SH.flush();
+  const ps = $('#pgsize'); if (ps) ps.remove();
+  await flushSave();
+}
+async function route() {
+  await leaveView();
+  const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  if (parts[0] === 'p' && parts[1]) {
+    if (!S.cur || S.cur.id !== parts[1]) {
+      const p = await Store.get(parts[1]);
+      if (!p) { toast('找不到这个项目'); location.hash = '#/'; return; }
+      S.cur = fixProject(p); S.textOpen = new Set(); S.boardFilter = 'all';
+    }
+    let v = parts[2] || 'overview';
+    if (['setting', 'board', 'schedule'].includes(v) && !S.cur.modules[v]) v = 'overview';
+    document.title = S.cur.title + ' · 剧本工坊';
+    if (v === 'print') { S.view = 'print'; return renderPrint(parts[3] || 'script'); }
+    S.view = v;
+    renderShell(v);
+    ({overview: renderOverview, script: renderScript, setting: renderSetting, board: renderBoard, schedule: renderSchedule}[v] || renderOverview)();
+    if (v !== 'script') window.scrollTo(0, 0);
+  } else {
+    S.cur = null; S.view = 'home'; document.title = '剧本工坊';
+    await renderHome(); window.scrollTo(0, 0);
+  }
+}
+function renderShell(active) {
+  const p = S.cur;
+  const tabs = MODS.filter(m => m.k === 'overview' || m.k === 'script' || p.modules[m.k])
+    .map(m => `<a href="#/p/${p.id}/${m.k}" class="${m.k === active ? 'on' : ''}">${m.n}</a>`).join('');
+  app().innerHTML = `<header class="topbar noprint">
+    <button class="home" data-go="#/">‹ 项目</button>
+    <div class="ptitle" id="ptitle">${esc(p.title)}</div>
+    <nav class="tabs">${tabs}</nav>
+    <div class="spacer"></div>
+    <button class="home thm" data-act="theme" title="主题颜色">◐<span> 主题</span></button>
+    <span id="savestate" class="savestate">已保存</span>
+  </header><main id="view"></main>`;
+}
+
+/* ================= home ================= */
+async function renderHome() {
+  const list = (await Store.all()).map(fixProject).sort((a, b) => b.updatedAt - a.updatedAt);
+  const lastBackup = (await Store.getMeta('lastBackupAt')) || 0;
+  const tipOff = (await Store.getMeta('installTipOff')) || false;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const stale = list.filter(p => { const t = Math.max(p.lastExportAt, lastBackup); return p.updatedAt > t && Date.now() - p.updatedAt < 864e5 * 365 && Date.now() - Math.max(t, p.createdAt) > 3 * 864e5; });
+  const share = canShareFiles();
+  let banners = '';
+  if (PREVIEW) banners += `<div class="banner info">这是试用预览：可以建项目、写剧本、画分镜、排执行表，看看顺不顺手。这里的内容不保证一直保留，也不能导出、打印、离线使用；正式使用请部署到你自己的 GitHub Pages。</div>`;
+  if (Store.kind !== 'idb') banners += `<div class="banner warn">⚠︎ 当前浏览器的本地数据库不可用，内容可能保存不住。请及时「备份全部」导出文件。</div>`;
+  if (stale.length) banners += `<div class="banner warn">有 ${stale.length} 个项目改动后超过 3 天没导出备份。浏览器数据有被清理的可能，建议现在备份一下。<button class="btn sm x" data-act="backup">备份全部</button></div>`;
+  if (!standalone && !tipOff && !PREVIEW) banners += `<div class="banner info"><div>建议装成 App 使用：<b>Mac</b> 上 Safari 菜单「文件 → 添加到程序坞」，<b>iPad</b> 上 Safari 分享按钮 →「添加到主屏幕」。装好后离线也能打开，数据也更不容易被浏览器清掉。</div><button class="btn sm x" data-act="dismiss-tip">知道了</button></div>`;
+  const cards = list.map(p => {
+    const A = analyze(p);
+    const shots = p.board.shots.length;
+    const items = p.schedule.days.reduce((n, d) => n + d.items.length, 0);
+    const done = p.schedule.days.reduce((n, d) => n + d.items.filter(i => i.done).length, 0);
+    return `<div class="card pcard" data-go="#/p/${p.id}/${p.mode === 'simple' ? 'script' : 'overview'}">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="t">${esc(p.title)}</div><span class="chip acc">${esc(p.status)}</span></div>
+      <div class="stats"><span>${A.scenes.length} 场</span><span>约 ${A.pagesLabel} 页</span>${p.modules.board ? `<span>${shots} 镜</span>` : ''}${p.modules.schedule && items ? `<span>已拍 ${done}/${items}</span>` : ''}</div>
+      <div class="row small muted" style="justify-content:space-between"><span>${p.mode === 'simple' ? '简易' : '完整'} · ${fmtTime(p.updatedAt)} 修改</span><span>${p.lastExportAt >= p.updatedAt ? '已备份' : ''}</span></div>
+    </div>`;
+  }).join('');
+  app().innerHTML = `<div class="wrap">
+    <div class="home-head">
+      <div><h1>剧本工坊</h1><div class="muted small">写剧本 · 拆分镜 · 排拍摄　v${VERSION}</div></div>
+      <div class="row">
+        <button class="btn" data-act="theme">◐ 主题</button>
+        <button class="btn" data-act="import">导入文件</button>
+        <button class="btn" data-act="backup">备份全部</button>${share ? `<button class="btn" data-act="backup-share">隔空投送备份</button>` : ''}
+        <button class="btn primary" data-act="new-project">＋ 新建项目</button>
+      </div>
+    </div>
+    ${banners}
+    ${list.length ? `<div class="grid projects">${cards}</div>` : `<div class="card empty-hint">还没有项目。<br><br><button class="btn primary" data-act="new-project">＋ 新建第一个项目</button></div>`}
+    <div class="small muted" style="margin-top:28px;line-height:1.8">数据只存在这台设备上，不上传任何服务器。<br>在 Mac 和 iPad 之间同步：一边「导出」→ 隔空投送或存到文件 → 另一边「导入文件」，选「用文件覆盖本机」。</div>
+  </div>`;
+}
+async function newProjectDialog() {
+  const r = await modal({
+    title: '新建项目',
+    body: `<label class="f">项目名称</label><input class="text" id="np-title" placeholder="例如：雨夜便利店" maxlength="60">
+      <label class="f">类型</label>
+      <div class="seg" id="np-mode"><button data-v="simple" class="on">简易 · 只写剧本</button><button data-v="full">完整 · 全部模块</button></div>
+      <div class="small muted" style="margin-top:6px;line-height:1.6">一个人就能执行的小项目选简易；多人员、多角色的选完整（剧本＋设定＋分镜＋执行表）。之后都能在总览里随时开关。</div>
+      <label class="f">画幅（分镜框比例）</label><select class="text" id="np-aspect">${Object.keys(ASPECTS).map(k => `<option value="${k}">${ASPECT_NAME[k]}</option>`).join('')}</select>`,
+    buttons: [{label: '取消', value: null}, {label: '创建', value: 'ok', primary: true}],
+    onOpen(m) { setTimeout(() => { const i = $('#np-title', m); i && !isCoarse() && i.focus(); }, 30); }
+  });
+  if (r.value !== 'ok') return;
+  const title = $('#np-title', r.root).value.trim() || '未命名项目';
+  const mode = ($('#np-mode .on', r.root) || {}).dataset?.v || 'simple';
+  const p = blankProject(title, mode, $('#np-aspect', r.root).value);
+  await Store.put(p);
+  S.cur = p;
+  go(`#/p/${p.id}/${mode === 'simple' ? 'script' : 'overview'}`);
+}
+
+/* ================= export / import ================= */
+async function exportProject(share) {
+  const p = S.cur; if (!p) return;
+  if (S.view === 'script') ED.sync();
+  S.pending = true; await flushSave();
+  const data = {app: 'juben', kind: 'project', version: 1, exportedAt: Date.now(), project: p};
+  const ok = await saveFile(`${safeName(p.title)}_${stamp()}.json`, JSON.stringify(data), 'application/json', share);
+  if (ok) { p.lastExportAt = Date.now(); await Store.put(p); toast(share ? '已发送' : '已导出到「下载」'); if (S.view === 'overview') renderOverview(); }
+}
+async function backupAll(share) {
+  if (S.cur) { if (S.view === 'script') ED.sync(); S.pending = true; await flushSave(); }
+  const list = await Store.all();
+  if (!list.length) return toast('还没有项目可以备份');
+  const data = {app: 'juben', kind: 'backup', version: 1, exportedAt: Date.now(), projects: list};
+  const ok = await saveFile(`剧本工坊备份_${stamp()}.json`, JSON.stringify(data), 'application/json', share);
+  if (ok) { await Store.setMeta('lastBackupAt', Date.now()); toast(`已备份 ${list.length} 个项目`); if (S.view === 'home') renderHome(); }
+}
+async function importFlow() {
+  const f = await pickFile('.json,application/json,text/plain');
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch (e) { return toast('文件读不出来，可能不是导出的项目文件'); }
+  if (!data || data.app !== 'juben') return toast('这不是剧本工坊导出的文件');
+  const list = data.kind === 'backup' ? (data.projects || []) : [data.project];
+  let added = 0, replaced = 0, copied = 0, same = 0, skipped = 0;
+  for (const raw of list) {
+    if (!raw) continue;
+    const p = fixProject(raw);
+    const ex = await Store.get(p.id);
+    if (!ex) { await Store.put(p); added++; continue; }
+    if (ex.updatedAt === p.updatedAt) { same++; continue; }
+    const newer = p.updatedAt > ex.updatedAt;
+    const r = await modal({
+      title: `「${esc(p.title)}」本机已经有了`,
+      body: `<div>本机版本：${fmtTime(ex.updatedAt)} 修改</div><div>文件版本：${fmtTime(p.updatedAt)} 修改　<span class="chip ${newer ? 'ok' : 'acc'}">${newer ? '文件更新' : '文件更旧'}</span></div><div class="small muted" style="margin-top:8px">覆盖后，本机这个项目会变成文件里的内容。拿不准就选「另存为副本」。</div>`,
+      buttons: [{label: '跳过', value: 'skip'}, {label: '另存为副本', value: 'copy'}, {label: '用文件覆盖本机', value: 'replace', primary: newer, danger: !newer}]
+    });
+    if (r.value === 'replace') { await Store.put(p); replaced++; if (S.cur && S.cur.id === p.id) { S.cur = p; S.pending = false; } }
+    else if (r.value === 'copy') { const c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.title = p.title + '（副本）'; c.lastExportAt = 0; await Store.put(c); copied++; }
+    else skipped++;
+  }
+  const msg = [added && `新增 ${added}`, replaced && `覆盖 ${replaced}`, copied && `副本 ${copied}`, same && `${same} 个内容相同`, skipped && `跳过 ${skipped}`].filter(Boolean).join('，');
+  toast(msg ? '导入完成：' + msg : '没有导入任何内容');
+  route();
+}
+
+/* ================= overview ================= */
+function renderOverview() {
+  const p = S.cur, A = analyze(p);
+  const shots = p.board.shots, sk = shots.filter(s => s.sketch).length, shotDone = shots.filter(s => s.done).length;
+  const covered = new Set(shots.map(s => s.sceneId).filter(id => A.byId.has(id))).size;
+  const items = p.schedule.days.flatMap(d => d.items).filter(i => A.byId.has(i.sceneId));
+  const shotDone2 = items.filter(i => i.done).length;
+  const propsReady = p.setting.props.filter(x => x.ready).length;
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const share = canShareFiles();
+  const cards = [
+    `<div class="card ov-card" data-go="#/p/${p.id}/script"><div class="muted small">剧本</div><div class="big">${A.scenes.length} 场</div><div class="lines">约 ${A.pagesLabel} 页 · 按 1 页≈1 分钟粗估<br>${A.words} 字 · ${A.names.size} 个说话角色</div></div>`,
+    p.modules.setting ? `<div class="card ov-card" data-go="#/p/${p.id}/setting"><div class="muted small">设定</div><div class="big">${p.setting.characters.length} 个角色</div><div class="lines">梗概：${p.setting.logline.trim() ? '已写' : '未写'} · 大纲：${p.setting.outline.trim() ? '已写' : '未写'}<br>道具已准备 ${propsReady}/${p.setting.props.length}</div></div>` : '',
+    p.modules.board ? `<div class="card ov-card" data-go="#/p/${p.id}/board"><div class="muted small">分镜</div><div class="big">${shots.length} 个镜头</div><div class="lines">草图 ${sk}/${shots.length} · 覆盖 ${covered}/${A.scenes.length} 场<br>已拍镜头 ${shotDone}/${shots.length}</div><div class="bar" style="margin-top:8px"><i style="width:${pct(covered, A.scenes.length)}%"></i></div></div>` : '',
+    p.modules.schedule ? `<div class="card ov-card" data-go="#/p/${p.id}/schedule"><div class="muted small">执行表</div><div class="big">${p.schedule.days.length} 个拍摄日</div><div class="lines">已排 ${items.length}/${A.scenes.length} 场<br>已拍 ${shotDone2}/${A.scenes.length} 场</div><div class="bar" style="margin-top:8px"><i style="width:${pct(shotDone2, A.scenes.length)}%"></i></div></div>` : ''
+  ].join('');
+  view().innerHTML = `<div class="wrap">
+    <div class="ov-head">
+      <div><label class="f">项目名称</label><input class="text" data-bind="title" value="${esc(p.title)}" maxlength="60"></div>
+      <div><label class="f">编剧 / 作者</label><input class="text" data-bind="author" value="${esc(p.author)}" placeholder="会印在剧本封面上"></div>
+      <div><label class="f">进度阶段</label><select class="text" data-bind="status">${STATUSES.map(s => `<option ${s === p.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      <div><label class="f">画幅（分镜框比例）</label><select class="text" data-bind="aspect">${Object.keys(ASPECTS).map(k => `<option value="${k}" ${k === p.aspect ? 'selected' : ''}>${ASPECT_NAME[k]}</option>`).join('')}</select></div>
+    </div>
+    <div class="grid ov-cards">${cards}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:14px">
+      <div class="card"><h3>模块</h3>
+        <div class="modlist">
+          <label><input type="checkbox" checked disabled> 剧本（始终开启）</label>
+          <label><input type="checkbox" data-mod="setting" ${p.modules.setting ? 'checked' : ''}> 设定：大纲、人设表、关键道具</label>
+          <label><input type="checkbox" data-mod="board" ${p.modules.board ? 'checked' : ''}> 分镜：镜头表 + 草图</label>
+          <label><input type="checkbox" data-mod="schedule" ${p.modules.schedule ? 'checked' : ''}> 执行表：拍摄日排期 + 通告</label>
+        </div>
+        <div class="small muted" style="margin-top:6px">当前：${p.mode === 'simple' ? '简易（只有剧本）' : '完整'}。关掉模块不会删除里面的内容。</div>
+      </div>
+      <div class="card"><h3>同步与备份</h3>
+        <div class="small" style="line-height:1.8">本机最后修改：${fmtTime(p.updatedAt)}<br>上次导出：${fmtTime(p.lastExportAt)} ${p.lastExportAt >= p.updatedAt ? '<span class="chip ok">已是最新</span>' : (p.lastExportAt ? '<span class="chip acc">之后有改动</span>' : '')}</div>
+        <div class="row" style="margin-top:10px">
+          ${share ? `<button class="btn primary" data-act="export-share">隔空投送 / 分享</button>` : ''}
+          <button class="btn ${share ? '' : 'primary'}" data-act="export">导出项目文件</button>
+          <button class="btn" data-act="import">导入更新</button>
+        </div>
+        <div class="small muted" style="margin-top:8px;line-height:1.6">换设备继续写：这边导出 → 那边首页「导入文件」，选「用文件覆盖本机」。</div>
+      </div>
+    </div>
+    <div style="margin-top:26px" class="row"><button class="btn danger" data-act="del-project">删除这个项目</button></div>
+  </div>`;
+}
+
+/* ================= script editor ================= */
+const ED = {root: null, hist: [], hi: -1, snapT: null, sideT: null, lastEl: null, curMark: null, ac: [], acI: -1, acEl: null};
+function blockHTML(b) { return `<div class="el${b.x ? '' : ' empty'}" data-t="${b.t}" data-id="${b.id}" data-ph="${PH[b.t]}">${b.x ? esc(b.x) : '<br>'}</div>`; }
+function mkEl(t, x, id) { const d = document.createElement('div'); d.className = 'el'; d.dataset.id = id || uid(); setType(d, t); setText(d, x || ''); return d; }
+function setText(el, x) { if (x) el.textContent = x; else el.innerHTML = '<br>'; el.classList.toggle('empty', !x); }
+function setType(el, t) { el.dataset.t = t; el.dataset.ph = PH[t]; }
+const idxOf = el => Array.prototype.indexOf.call(ED.root.children, el);
+function placeCaret(el, o) {
+  const r = document.createRange(), w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let t, rem = o, ok = false;
+  while ((t = w.nextNode())) { if (rem <= t.length) { r.setStart(t, rem); ok = true; break; } rem -= t.length; }
+  if (!ok) { r.selectNodeContents(el); r.collapse(o === 0 || !el.textContent); } else r.collapse(true);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+function ensureVisible(el) {
+  const sc = $('#sp-scroll'); if (!sc || !el) return;
+  const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect();
+  if (r.bottom > b.bottom - 40) sc.scrollTop += r.bottom - b.bottom + 80;
+  else if (r.top < b.top + 20) sc.scrollTop -= b.top - r.top + 60;
+}
+
+Object.assign(ED, {
+  render(blocks) { ED.root.innerHTML = blocks.map(blockHTML).join(''); ED.curMark = null; },
+  sync() {
+    if (!ED.root || !S.cur) return;
+    const arr = [];
+    for (const el of ED.root.children) { const x = el.textContent; arr.push({id: el.dataset.id, t: el.dataset.t, x}); el.classList.toggle('empty', x === ''); }
+    S.cur.script.blocks = arr;
+  },
+  curEl() {
+    const s = getSelection(); if (!s.rangeCount || !ED.root) return null;
+    let n = s.getRangeAt(0).startContainer;
+    if (n === ED.root) return ED.root.children[Math.min(s.getRangeAt(0).startOffset, ED.root.children.length - 1)] || null;
+    if (!ED.root.contains(n)) return null;
+    while (n && n.parentNode !== ED.root) n = n.parentNode;
+    return n && n.nodeType === 1 ? n : null;
+  },
+  getCaret() {
+    const s = getSelection(); if (!s.rangeCount) return null;
+    const r = s.getRangeAt(0), el = ED.curEl(); if (!el) return null;
+    const pre = document.createRange(); pre.selectNodeContents(el);
+    try { pre.setEnd(r.startContainer, r.startOffset); } catch (e) { return {i: idxOf(el), o: 0}; }
+    return {i: idxOf(el), o: pre.toString().length};
+  },
+  setCaret(i, o) {
+    const n = ED.root.children.length; if (!n) return;
+    const el = ED.root.children[Math.max(0, Math.min(i, n - 1))];
+    if (document.activeElement !== ED.root) ED.root.focus({preventScroll: true});
+    placeCaret(el, Math.min(o, el.textContent.length));
+  },
+  normalize() {
+    const root = ED.root; let bad = !root.firstElementChild; const seen = new Set();
+    if (!bad) for (const n of root.childNodes) {
+      if (n.nodeType !== 1 || !n.classList.contains('el') || !TYPES.includes(n.dataset.t) || !n.dataset.id || seen.has(n.dataset.id)) { bad = true; break; }
+      seen.add(n.dataset.id);
+      for (const c of n.childNodes) if (c.nodeType === 1 && c.nodeName !== 'BR') { bad = true; break; }
+      if (bad) break;
+    }
+    if (!bad) return false;
+    const caret = ED.getCaret(), out = [], ids = new Set();
+    const push = (t, x, id) => { if (!id || ids.has(id)) id = uid(); ids.add(id); out.push({id, t: TYPES.includes(t) ? t : 'action', x: String(x || '').replace(/\n/g, ' ')}); };
+    const BT = /^(DIV|P|H[1-6]|LI|UL|OL|BLOCKQUOTE|PRE|SECTION|ARTICLE|TABLE|TR)$/;
+    for (const n of [...root.childNodes]) {
+      if (n.nodeType === 3) { if (n.textContent.trim()) push('action', n.textContent); continue; }
+      if (n.nodeType !== 1) continue;
+      const t = n.dataset && n.dataset.t;
+      if ([...n.children].some(c => BT.test(c.nodeName))) {
+        let buf = '';
+        for (const c of n.childNodes) {
+          if (c.nodeType === 1 && BT.test(c.nodeName)) { if (buf.trim()) push(t, buf); buf = ''; push((c.dataset && c.dataset.t) || t, c.textContent, c.dataset && c.dataset.id); }
+          else buf += c.textContent;
+        }
+        if (buf.trim()) push(t, buf, n.dataset && n.dataset.id);
+      } else push(t, n.textContent, n.dataset && n.dataset.id);
+    }
+    if (!out.length) push('action', '');
+    S.cur.script.blocks = out; ED.render(out);
+    if (caret) ED.setCaret(caret.i, caret.o); else ED.setCaret(out.length - 1, 1e9);
+    return true;
+  },
+  afterInput() {
+    ED.normalize();
+    ED.sync(); touch(); ED.scheduleSnap(); ED.scheduleSide(); ED.updateAC();
+  },
+  afterStruct(i, o) {
+    ED.setCaret(i, o);
+    ensureVisible(ED.root.children[i]);
+    ED.sync(); touch(); ED.snapNow(); ED.refreshSide(); ED.acHide(); ED.onSel();
+  },
+  detect(text, t) {
+    const s = text.trim();
+    if ((t === 'action' || t === 'scene') && SCENE_RE.test(s + ' ')) return {t: 'scene'};
+    if (t === 'action' && s.length <= 16 && TRANS_RE.test(s)) return {t: 'transition'};
+    if (t === 'dialogue' && /^[（(].*[）)]$/.test(s)) return {t: 'paren'};
+    if (t === 'action' || t === 'dialogue') {
+      const m = s.match(/^([^\s：:，,。.!！?？（()）"“”]{1,10})\s*[：:]\s*(.*)$/);
+      if (m && knownNames(S.cur).has(cleanName(m[1]))) return {split: true, name: m[1], line: m[2]};
+    }
+    return {t};
+  },
+  enter() {
+    const s = getSelection(); if (!s.rangeCount) return;
+    ED.snapNow();
+    const r = s.getRangeAt(0); if (!r.collapsed) { r.deleteContents(); ED.normalize(); }
+    const c = ED.getCaret(); if (!c) return;
+    const el = ED.root.children[c.i];
+    const text = el.textContent, before = text.slice(0, c.o), after = text.slice(c.o);
+    let t = el.dataset.t;
+    if (!text.trim()) { setType(el, t === 'action' ? 'scene' : 'action'); setText(el, ''); return ED.afterStruct(c.i, 0); }
+    if (!after) {
+      const d = ED.detect(before, t);
+      if (d.split) {
+        setType(el, 'character'); setText(el, d.name);
+        const dl = mkEl('dialogue', d.line); el.after(dl);
+        if (!d.line) return ED.afterStruct(idxOf(dl), 0);
+        const n = mkEl(NEXT.dialogue, ''); dl.after(n); return ED.afterStruct(idxOf(n), 0);
+      }
+      if (d.t !== t) { setType(el, d.t); t = d.t; }
+      const n = mkEl(NEXT[t], ''); el.after(n); return ED.afterStruct(idxOf(n), 0);
+    }
+    setText(el, before);
+    const n = mkEl(t, after); el.after(n); ED.afterStruct(idxOf(n), 0);
+  },
+  backspace() {
+    const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return false;
+    const c = ED.getCaret(); if (!c || c.o !== 0) return false;
+    const el = ED.root.children[c.i];
+    if (c.i === 0) { if (!el.textContent && el.dataset.t !== 'action') { setType(el, 'action'); ED.afterStruct(0, 0); } return true; }
+    ED.snapNow();
+    const prev = el.previousElementSibling, pl = prev.textContent.length;
+    if (!el.textContent) { el.remove(); ED.afterStruct(c.i - 1, pl); return true; }
+    if (!prev.textContent) { prev.remove(); ED.afterStruct(c.i - 1, 0); return true; }
+    setText(prev, prev.textContent + el.textContent); el.remove(); ED.afterStruct(c.i - 1, pl); return true;
+  },
+  del() {
+    const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return false;
+    const c = ED.getCaret(); if (!c) return false;
+    const el = ED.root.children[c.i];
+    if (c.o !== el.textContent.length) return false;
+    const next = el.nextElementSibling; if (!next) return true;
+    ED.snapNow();
+    const l = el.textContent.length;
+    setText(el, el.textContent + next.textContent); next.remove(); ED.afterStruct(c.i, l); return true;
+  },
+  setCurType(nt) {
+    const el = ED.curEl() || (ED.lastEl && ED.root.contains(ED.lastEl) ? ED.lastEl : null); if (!el) return;
+    ED.snapNow();
+    const c = ED.getCaret() || {i: idxOf(el), o: el.textContent.length};
+    setType(el, nt); ED.sync(); touch(); ED.snapNow(); ED.refreshSide();
+    ED.setCaret(c.i, c.o); ED.onSel(); ED.updateAC();
+  },
+  cycle(dir) { const el = ED.curEl(); if (!el) return; ED.setCurType(TYPES[(TYPES.indexOf(el.dataset.t) + dir + TYPES.length) % TYPES.length]); },
+  paste(text) {
+    text = text.replace(/\r\n?/g, '\n').replace(/ /g, ' ').replace(/\t/g, ' ');
+    const lines = text.split('\n');
+    while (lines.length > 1 && !lines[lines.length - 1].trim()) lines.pop();
+    if (lines.length === 1) { document.execCommand('insertText', false, lines[0]); return; }
+    ED.snapNow();
+    const s = getSelection(); const r = s.getRangeAt(0); if (!r.collapsed) { r.deleteContents(); ED.normalize(); }
+    const c = ED.getCaret(); if (!c) return;
+    ED.sync();
+    const B = S.cur.script.blocks, cur = B[c.i];
+    const before = cur.x.slice(0, c.o), after = cur.x.slice(c.o);
+    const parsed = parsePlain(lines, knownNames(S.cur));
+    if (!parsed.length) return;
+    const first = parsed.shift(), out = [{id: cur.id, t: before.trim() ? cur.t : first.t, x: before + first.x}];
+    parsed.forEach(b => out.push({id: uid(), t: b.t, x: b.x}));
+    const last = out[out.length - 1], co = last.x.length; last.x += after;
+    B.splice(c.i, 1, ...out);
+    ED.render(B); ED.afterStruct(c.i + out.length - 1, co);
+  },
+  snapNow() {
+    clearTimeout(ED.snapT); if (!ED.root) return;
+    ED.sync();
+    const s = JSON.stringify(S.cur.script.blocks);
+    if (ED.hist[ED.hi] && ED.hist[ED.hi].s === s) { ED.hist[ED.hi].c = ED.getCaret() || ED.hist[ED.hi].c; return; }
+    ED.hist = ED.hist.slice(0, ED.hi + 1); ED.hist.push({s, c: ED.getCaret()});
+    if (ED.hist.length > 300) ED.hist.shift();
+    ED.hi = ED.hist.length - 1;
+  },
+  scheduleSnap() { clearTimeout(ED.snapT); ED.snapT = setTimeout(ED.snapNow, 700); },
+  undo() { ED.snapNow(); if (ED.hi <= 0) return toast('没有可以撤销的了'); ED.hi--; ED.restore(ED.hist[ED.hi]); },
+  redo() { if (ED.hi >= ED.hist.length - 1) return; ED.hi++; ED.restore(ED.hist[ED.hi]); },
+  restore(h) {
+    S.cur.script.blocks = JSON.parse(h.s); ED.render(S.cur.script.blocks); touch(); ED.refreshSide();
+    if (h.c) { ED.setCaret(h.c.i, h.c.o); ensureVisible(ED.root.children[h.c.i]); }
+    ED.onSel(); ED.acHide();
+  },
+  refreshSide() {
+    if (!$('#sp-scenes')) return;
+    const A = analyze(S.cur);
+    $('#sp-stats').textContent = `${A.scenes.length} 场 · 约 ${A.pagesLabel} 页 · ${A.words} 字`;
+    $('#sp-scenes').innerHTML = A.scenes.length ? A.scenes.map(s => `<div class="sc-item" data-sid="${s.id}"><span class="no">${s.no}</span><span class="h">${esc(s.heading || '（场景标题未写）')}</span><span class="mv"><button data-mv="-1" title="整场上移">↑</button><button data-mv="1" title="整场下移">↓</button></span></div>`).join('')
+      : `<div class="small muted" style="padding:8px;line-height:1.7">还没有场景。<br>在「场景」类型的行里写<br>「内景. 地点 - 日」</div>`;
+    ED.updateSideCur();
+  },
+  scheduleSide() { clearTimeout(ED.sideT); ED.sideT = setTimeout(ED.refreshSide, 350); },
+  updateSideCur(el) {
+    el = el || ED.lastEl; let sid = null;
+    let n = el; while (n && n.dataset && n.dataset.t !== 'scene') n = n.previousElementSibling;
+    if (n && n.dataset) sid = n.dataset.id;
+    $$('.sc-item').forEach(x => x.classList.toggle('on', x.dataset.sid === sid));
+  },
+  onSel() {
+    if (!ED.root || !document.contains(ED.root)) return;
+    const el = ED.curEl(); if (!el) return;
+    ED.lastEl = el;
+    if (ED.curMark !== el) { if (ED.curMark) ED.curMark.classList.remove('cur'); el.classList.add('cur'); ED.curMark = el; ED.updateSideCur(el); }
+    const t = el.dataset.t;
+    $$('#sp-types button').forEach(b => b.classList.toggle('on', b.dataset.type === t));
+    if (ED.ac.length && ED.acEl !== el) ED.acHide();
+  },
+  moveScene(sid, dir) {
+    ED.snapNow();
+    const B = S.cur.script.blocks, A = analyze(S.cur);
+    const i = A.scenes.findIndex(s => s.id === sid), j = i + dir;
+    if (i < 0 || j < 0 || j >= A.scenes.length) return;
+    const a = A.scenes[Math.min(i, j)], b = A.scenes[Math.max(i, j)];
+    const segA = B.slice(a.start, a.end), segB = B.slice(b.start, b.end);
+    B.splice(a.start, segA.length + segB.length, ...segB, ...segA);
+    ED.render(B); touch(); ED.snapNow(); ED.refreshSide();
+    const el = ED.root.querySelector(`[data-id="${sid}"]`);
+    if (el) { el.scrollIntoView({block: 'center'}); ED.lastEl = el; ED.updateSideCur(el); }
+  },
+  jumpTo(sid) {
+    const el = ED.root.querySelector(`[data-id="${sid}"]`); if (!el) return;
+    const sc = $('#sp-scroll');
+    sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 40;
+    if (!isCoarse()) { ED.root.focus({preventScroll: true}); placeCaret(el, el.textContent.length); }
+    ED.lastEl = el; ED.updateSideCur(el);
+    if (innerWidth <= 900) $('#sp-side').classList.remove('open');
+  },
+  /* 角色名自动补全 */
+  updateAC() {
+    const el = ED.curEl();
+    if (!el || el.dataset.t !== 'character') return ED.acHide();
+    const q = cleanName(el.textContent);
+    const freq = new Map();
+    S.cur.script.blocks.forEach(b => { if (b.t === 'character' && b.id !== el.dataset.id) { const n = cleanName(b.x); if (n) freq.set(n, (freq.get(n) || 0) + 1); } });
+    S.cur.setting.characters.forEach(c => { const n = cleanName(c.name); if (n && !freq.has(n)) freq.set(n, 0); });
+    if (freq.has(q)) return ED.acHide();
+    const list = [...freq.keys()].filter(n => !q || n.startsWith(q) || n.toLowerCase().startsWith(q.toLowerCase())).sort((a, b) => freq.get(b) - freq.get(a)).slice(0, 6);
+    if (!list.length) return ED.acHide();
+    ED.ac = list; ED.acEl = el; ED.acI = -1;
+    let pop = $('#ac-pop'); if (!pop) { pop = document.createElement('div'); pop.id = 'ac-pop'; pop.className = 'ac-pop'; pop.style.position = 'fixed'; document.body.appendChild(pop); }
+    const r = el.getBoundingClientRect();
+    pop.style.left = Math.min(r.left + (el.dataset.t === 'character' ? 0 : 0), innerWidth - 180) + 'px';
+    pop.style.top = (r.bottom + 4) + 'px';
+    ED.acDraw();
+  },
+  acDraw() {
+    const pop = $('#ac-pop'); if (!pop) return;
+    pop.innerHTML = `<div class="tip">Tab 填入第一个 · ↑↓ 选择后回车</div>` + ED.ac.map((n, i) => `<div data-ac="${i}" class="${i === ED.acI ? 'on' : ''}">${esc(n)}</div>`).join('');
+  },
+  acMove(d) { ED.acI = (ED.acI + d + ED.ac.length) % ED.ac.length; ED.acDraw(); },
+  acAccept(i, thenEnter) {
+    const name = ED.ac[i]; const el = ED.acEl; if (!name || !el) return ED.acHide();
+    ED.snapNow(); setText(el, name); ED.acHide();
+    ED.root.focus({preventScroll: true}); placeCaret(el, name.length); ED.sync(); touch(); ED.snapNow(); ED.refreshSide();
+    if (thenEnter) ED.enter();
+  },
+  acHide() { ED.ac = []; ED.acEl = null; ED.acI = -1; const p = $('#ac-pop'); if (p) p.remove(); }
+});
+
+function parsePlain(lines, known) {
+  const spk = /^([^\s：:，,。.!！?？（()）"“”]{1,8})\s*[：:]\s*(.+)$/;
+  const counts = {};
+  lines.forEach(l => { const m = l.trim().match(spk); if (m) counts[m[1]] = (counts[m[1]] || 0) + 1; });
+  const isSpk = n => known.has(cleanName(n)) || counts[n] >= 2;
+  const out = []; let prev = null;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i], l = raw.trim();
+    if (!l) { prev = null; continue; }
+    const nextL = (lines[i + 1] || '').trim();
+    if (/^\.[^.]/.test(l)) { out.push({t: 'scene', x: l.slice(1).trim()}); prev = 'scene'; continue; }
+    if (/^@/.test(l)) { out.push({t: 'character', x: l.slice(1).trim()}); prev = 'character'; continue; }
+    if (/^>/.test(l) && !/<$/.test(l)) { out.push({t: 'transition', x: l.slice(1).trim()}); prev = 'transition'; continue; }
+    if (/^!/.test(l)) { out.push({t: 'action', x: l.slice(1).trim()}); prev = 'action'; continue; }
+    if (/^(Title|Author|Credit|Draft date|Contact)\s*:/i.test(l) && i < 6 && !out.length) continue;
+    if (SCENE_RE.test(l + ' ')) { out.push({t: 'scene', x: l}); prev = 'scene'; continue; }
+    if (l.length <= 16 && TRANS_RE.test(l)) { out.push({t: 'transition', x: l}); prev = 'transition'; continue; }
+    const m = l.match(spk);
+    if (m && isSpk(m[1])) { out.push({t: 'character', x: m[1]}); out.push({t: 'dialogue', x: m[2]}); prev = 'dialogue'; continue; }
+    if (/^[（(].*[）)]$/.test(l) && (prev === 'character' || prev === 'dialogue')) { out.push({t: 'paren', x: l}); prev = 'paren'; continue; }
+    if (prev === 'character' || prev === 'paren') { out.push({t: 'dialogue', x: l}); prev = 'dialogue'; continue; }
+    if (!prev && /^[A-Z][A-Z0-9 .'\-]*(\s*\([^)]*\))?$/.test(l) && l.length <= 30 && nextL) { out.push({t: 'character', x: l}); prev = 'character'; continue; }
+    out.push({t: 'action', x: l}); prev = 'action';
+  }
+  return out;
+}
+function toFountain(p) {
+  const L = [`Title: ${p.title}`]; if (p.author) L.push(`Author: ${p.author}`); L.push('', '');
+  const B = p.script.blocks.filter(b => b.x.trim());
+  B.forEach((b, i) => {
+    const x = b.x.trim(), nx = B[i + 1];
+    if (b.t === 'scene') L.push(/^(INT|EXT|EST|INT\.?\/EXT|I\/E)[.\s]/i.test(x) ? x.toUpperCase() : '.' + x);
+    else if (b.t === 'action') L.push(/^[^a-z]*[A-Z][^a-z]*$/.test(x) || /^[.@>!~=#]/.test(x) ? '!' + x : x);
+    else if (b.t === 'character') L.push('@' + x);
+    else if (b.t === 'paren') L.push(/^[（(]/.test(x) ? x : `(${x})`);
+    else if (b.t === 'dialogue') L.push(x);
+    else if (b.t === 'transition') L.push('> ' + x);
+    const inSpeech = (b.t === 'character' || b.t === 'paren' || b.t === 'dialogue') && nx && (nx.t === 'paren' || nx.t === 'dialogue');
+    if (!inSpeech) L.push('');
+  });
+  return L.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
+function renderScript() {
+  const p = S.cur;
+  view().innerHTML = `<div class="sp-layout">
+    <aside class="sp-side" id="sp-side">
+      <div class="hd"><b>场景</b><button class="btn ghost sm side-toggle" data-act="side-close">收起</button></div>
+      <div class="stats" id="sp-stats"></div>
+      <div class="scenes" id="sp-scenes"></div>
+    </aside>
+    <section class="sp-main">
+      <div class="sp-tools">
+        <button class="btn sm side-toggle" data-act="side-open">☰ 场景</button>
+        <div class="types" id="sp-types">${TYPES.map((t, i) => `<button data-type="${t}" title="${TNAME[t]}（⌥${i + 1}）">${TNAME[t]}<kbd>${i + 1}</kbd></button>`).join('')}</div>
+        <div style="flex:1"></div>
+        <button class="btn sm ghost" data-act="undo" title="撤销 ⌘Z">↶</button>
+        <button class="btn sm ghost" data-act="redo" title="重做 ⇧⌘Z">↷</button>
+        <button class="btn sm" data-go="#/p/${p.id}/print/script">预览 / 导出 PDF</button>
+        <button class="btn sm" data-act="export-fountain">导出 Fountain</button>
+      </div>
+      <div class="sp-scroll" id="sp-scroll"><div class="paper" id="paper"><div class="sp" id="sp" contenteditable="true" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></div></div></div>
+      <div class="sp-hint"><b>回车</b> 下一行，自动切到合适的类型　<b>Tab</b> 切换类型　<b>⌥1–6</b> 直接指定　空行按回车：场景⇄动作　角色出现过之后，写「名字：台词」回车会自动拆开</div>
+    </section>
+  </div>`;
+  ED.root = $('#sp'); ED.hist = []; ED.hi = -1; ED.lastEl = null; ED.acHide();
+  ED.render(p.script.blocks); ED.snapNow(); ED.refreshSide(); fitPaper();
+  const root = ED.root;
+  root.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    const mod = e.metaKey || e.ctrlKey;
+    if (ED.ac.length) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); return ED.acMove(1); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); return ED.acMove(-1); }
+      if (e.key === 'Escape') { e.preventDefault(); return ED.acHide(); }
+      if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); return ED.acAccept(ED.acI >= 0 ? ED.acI : 0, false); }
+      if (e.key === 'Enter' && ED.acI >= 0) { e.preventDefault(); return ED.acAccept(ED.acI, true); }
+    }
+    if (e.key === 'Enter') { e.preventDefault(); ED.acHide(); return ED.enter(); }
+    if (e.key === 'Tab') { e.preventDefault(); return ED.cycle(e.shiftKey ? -1 : 1); }
+    if (e.altKey && !mod && /^Digit[1-6]$/.test(e.code)) { e.preventDefault(); return ED.setCurType(TYPES[+e.code.slice(5) - 1]); }
+    if (mod && !e.altKey && !e.shiftKey && /^[1-6]$/.test(e.key)) { e.preventDefault(); return ED.setCurType(TYPES[+e.key - 1]); }
+    if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); return e.shiftKey ? ED.redo() : ED.undo(); }
+    if (mod && e.key === 'y') { e.preventDefault(); return ED.redo(); }
+    if (mod && (e.key === 'b' || e.key === 'i' || e.key === 'u')) { e.preventDefault(); return; }
+    if (e.key === 'Backspace' && !mod && !e.altKey) { if (ED.backspace()) e.preventDefault(); return; }
+    if (e.key === 'Delete') { if (ED.del()) e.preventDefault(); }
+  });
+  root.addEventListener('beforeinput', e => {
+    const t = e.inputType;
+    if (t === 'insertParagraph' || t === 'insertLineBreak') { e.preventDefault(); ED.acHide(); ED.enter(); }
+    else if (t === 'historyUndo') { e.preventDefault(); ED.undo(); }
+    else if (t === 'historyRedo') { e.preventDefault(); ED.redo(); }
+    else if (/^format/.test(t)) e.preventDefault();
+  });
+  root.addEventListener('input', e => { if (e.isComposing) { ED.sync(); touch(); return; } ED.afterInput(); });
+  root.addEventListener('compositionend', () => setTimeout(() => ED.afterInput(), 0));
+  root.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); if (t) ED.paste(t); });
+  root.addEventListener('drop', e => e.preventDefault());
+  root.addEventListener('copy', e => {
+    const s = getSelection(); if (!s.rangeCount || s.isCollapsed) return;
+    const frag = s.getRangeAt(0).cloneContents(); const tmp = document.createElement('div'); tmp.appendChild(frag);
+    const parts = [...tmp.querySelectorAll('.el')]; if (parts.length < 2) return;
+    e.preventDefault(); e.clipboardData.setData('text/plain', parts.map(x => x.textContent).join('\n'));
+  });
+  $('#sp-scroll').addEventListener('scroll', () => { if (ED.ac.length) ED.acHide(); }, {passive: true});
+  const types = $('#sp-types');
+  types.addEventListener('pointerdown', e => { const b = e.target.closest('[data-type]'); if (!b) return; e.preventDefault(); ED.setCurType(b.dataset.type); });
+  types.addEventListener('mousedown', e => e.preventDefault());
+  types.addEventListener('click', e => e.preventDefault());
+  $('#sp-scenes').addEventListener('pointerdown', e => { if (e.target.closest('[data-mv]')) e.preventDefault(); });
+  $('#sp-scenes').addEventListener('click', e => {
+    const it = e.target.closest('.sc-item'); if (!it) return;
+    const mv = e.target.closest('[data-mv]');
+    if (mv) ED.moveScene(it.dataset.sid, +mv.dataset.mv); else ED.jumpTo(it.dataset.sid);
+  });
+  const B = p.script.blocks;
+  if (B.length === 1 && !B[0].x && !isCoarse()) { ED.setCaret(0, 0); ED.onSel(); }
+}
+function fitPaper() {
+  const sc = $('#sp-scroll'), pp = $('#paper'); if (!sc || !pp) return;
+  const z = Math.min(1, (sc.clientWidth - 24) / 816);
+  pp.style.zoom = z < 0.999 ? z.toFixed(3) : '';
+}
+
+/* ================= setting ================= */
+function renderSetting() {
+  const p = S.cur, st = p.setting, A = analyze(p);
+  const sceneCount = name => A.scenes.filter(s => s.chars.includes(cleanName(name))).length;
+  const chars = st.characters.map(c => `<tr data-coll="characters" data-id="${c.id}">
+      <td><input data-f="name" value="${esc(c.name)}" placeholder="名字"><div class="num">${c.name ? `出场 ${sceneCount(c.name)} 场` : ''}</div></td>
+      <td><input data-f="age" value="${esc(c.age)}" placeholder="年龄"></td>
+      <td><input data-f="role" value="${esc(c.role)}" placeholder="身份 / 职业"></td>
+      <td class="wide"><textarea data-f="desc" rows="2" placeholder="性格、外形、动机、人物弧光">${esc(c.desc)}</textarea></td>
+      <td class="wide"><textarea data-f="note" rows="2" placeholder="演员 / 服装 / 备注">${esc(c.note)}</textarea></td>
+      <td class="act"><button class="xbtn" data-act="row-del" title="删除">×</button></td></tr>`).join('');
+  const props = st.props.map(x => `<tr data-coll="props" data-id="${x.id}">
+      <td><input data-f="name" value="${esc(x.name)}" placeholder="道具名"></td>
+      <td><input data-f="scenes" value="${esc(x.scenes)}" placeholder="如 3, 5" inputmode="numeric"></td>
+      <td class="wide"><textarea data-f="desc" rows="1" placeholder="说明：外观、来源、注意事项">${esc(x.desc)}</textarea></td>
+      <td style="text-align:center;padding-top:10px"><input type="checkbox" data-f="ready" ${x.ready ? 'checked' : ''}></td>
+      <td class="act"><button class="xbtn" data-act="row-del" title="删除">×</button></td></tr>`).join('');
+  view().innerHTML = `<div class="wrap"><div class="grid set-grid">
+    <div class="card"><h2>大纲</h2>
+      <label class="f">一句话梗概（Logline）</label>
+      <textarea class="text autogrow" data-bind="setting.logline" rows="2" placeholder="谁，想要什么，被什么阻挡，代价是什么">${esc(st.logline)}</textarea>
+      <label class="f">故事大纲</label>
+      <textarea class="text autogrow" data-bind="setting.outline" rows="8" placeholder="开端 / 发展 / 高潮 / 结局，或者按场次列提纲">${esc(st.outline)}</textarea>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">人设表</h2>
+        <div class="row"><button class="btn sm" data-act="char-import">从剧本提取角色</button><button class="btn sm primary" data-act="char-add">＋ 添加角色</button></div></div>
+      ${st.characters.length ? `<table class="tbl resp"><thead><tr><th style="width:15%">角色</th><th style="width:9%">年龄</th><th style="width:17%">身份 / 职业</th><th>性格与特点</th><th style="width:22%">备注</th><th class="act"></th></tr></thead><tbody>${chars}</tbody></table>`
+        : `<div class="empty-hint small">还没有角色。可以点「从剧本提取角色」，把剧本里说过话的人一次加进来。</div>`}
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">关键道具</h2>
+        <div class="row"><span class="small muted">已准备 ${st.props.filter(x => x.ready).length}/${st.props.length}</span><button class="btn sm primary" data-act="prop-add">＋ 添加道具</button></div></div>
+      ${st.props.length ? `<table class="tbl resp"><thead><tr><th style="width:20%">道具</th><th style="width:14%">出现场次</th><th>说明</th><th style="width:60px;text-align:center">已准备</th><th class="act"></th></tr></thead><tbody>${props}</tbody></table>`
+        : `<div class="empty-hint small">还没有道具。填上「出现场次」后，执行表里会自动列出每天要带的道具。</div>`}
+    </div>
+  </div></div>`;
+  $$('#view textarea').forEach(autogrow);
+}
+
+/* ================= board ================= */
+function shotGroups(p, A) {
+  const groups = A.scenes.map(s => ({s, shots: []}));
+  const map = new Map(groups.map(g => [g.s.id, g]));
+  const orphan = {s: null, shots: []};
+  p.board.shots.forEach(sh => { const g = map.get(sh.sceneId); (g || orphan).shots.push(sh); });
+  if (orphan.shots.length) groups.push(orphan);
+  return groups;
+}
+function sceneTextHTML(p, s) {
+  return `<div class="pg-body">${p.script.blocks.slice(s.start + 1, s.end).filter(b => b.x.trim()).map(b => `<div class="el" data-t="${b.t}">${esc(b.x)}</div>`).join('') || '<div class="muted">（这一场还没有内容）</div>'}</div>`;
+}
+const PANEL_W = {'16:9': 250, '2.39:1': 300, '4:3': 220, '1:1': 190, '9:16': 150};
+function renderBoard() {
+  SH.flush();
+  const p = S.cur, A = analyze(p), [aw, ah] = ASPECTS[p.aspect], fw = FRAME_W[p.aspect];
+  const groups = shotGroups(p, A);
+  const shots = p.board.shots;
+  const dur = shots.reduce((n, s) => n + (parseFloat(s.dur) || 0), 0);
+  const filt = S.boardFilter, bv = S.boardView;
+  const durLabel = d => d ? `${Math.floor(d / 60) ? Math.floor(d / 60) + '分' : ''}${Math.round(d % 60)}秒` : '—';
+  const sceneOpts = sel => A.scenes.map(s => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${s.no}. ${esc((s.heading || '未命名').slice(0, 20))}</option>`).join('');
+  const shown = groups.filter(g => filt === 'all' || (g.s ? g.s.id === filt : filt === 'orphan'));
+  const noOf = (g, i) => g.s ? `${g.s.no}-${i + 1}` : `?-${i + 1}`;
+  const headOf = g => g.s ? `<span class="no">${g.s.no}</span><span class="h">${esc(g.s.heading || '（场景标题未写）')}</span>` : `<span class="h">未关联场景的镜头</span><span class="small muted">原来的场景标题被删掉了，可以在卡片视图里用「移到其他场」重新归位</span>`;
+
+  /* ---- 卡片 ---- */
+  const shotHTML = (sh, no) => `<div class="shot ${sh.done ? 'done' : ''}" data-shot="${sh.id}" style="--fw:${fw}px">
+      <div class="frame" data-act="draw" style="aspect-ratio:${aw}/${ah}">${sh.sketch ? `<img src="${sh.sketch}" alt="" draggable="false">` : '✎ 点这里画草图'}<span class="pen">✎</span></div>
+      <div class="sf">
+        <div class="r1"><span class="shotno">${no}</span>
+          <input class="w-size" list="dl-size" data-f="size" value="${esc(sh.size)}" placeholder="景别">
+          <input class="w-move" list="dl-move" data-f="move" value="${esc(sh.move)}" placeholder="运镜">
+          <input class="w-angle" list="dl-angle" data-f="angle" value="${esc(sh.angle)}" placeholder="角度">
+          <input class="w-dur" data-f="dur" value="${esc(sh.dur)}" placeholder="秒" inputmode="decimal">
+          <label class="donechk"><input type="checkbox" data-f="done" ${sh.done ? 'checked' : ''}>已拍</label></div>
+        <textarea data-f="desc" rows="2" placeholder="画面内容：谁在做什么、构图重点">${esc(sh.desc)}</textarea>
+        <textarea data-f="audio" rows="1" placeholder="台词 / 声音 / 音乐">${esc(sh.audio)}</textarea>
+        <input class="note" data-f="note" value="${esc(sh.note)}" placeholder="备注：机位、灯光、道具…">
+        <div class="acts"><button class="btn sm ghost" data-act="shot-up" title="上移">↑</button><button class="btn sm ghost" data-act="shot-down" title="下移">↓</button><button class="btn sm ghost" data-act="shot-dup">复制</button>
+          <select data-act="shot-move"><option value="">移到其他场…</option>${sceneOpts('')}</select>
+          <span style="flex:1"></span><button class="btn sm ghost danger" data-act="shot-del">删除</button></div>
+      </div></div>`;
+  const cardsBody = () => shown.map(g => {
+    const s = g.s, open = s && S.textOpen.has(s.id);
+    return `<section class="bd-scene" ${s ? `data-sid="${s.id}"` : ''}>
+      <div class="bd-sh">${headOf(g)}
+        ${s && s.chars.length ? `<span class="chip">${esc(s.chars.join('、'))}</span>` : ''}<span class="chip">${g.shots.length} 镜</span>
+        ${s ? `<button class="btn sm ${open ? 'primary' : ''}" data-act="toggle-text">本场剧本</button><button class="btn sm" data-act="shot-add">＋ 镜头</button>` : ''}</div>
+      ${open ? `<div class="bd-text">${sceneTextHTML(p, s)}</div>` : ''}
+      ${g.shots.map((sh, i) => shotHTML(sh, noOf(g, i))).join('') || `<div class="small muted" style="padding:4px 0 6px">这一场还没拆镜头</div>`}
+    </section>`;
+  }).join('');
+
+  /* ---- 画板 ---- */
+  const COLORS = ['#111111', '#8a8a8a', '#d23b2a', '#2b62c9'];
+  const panelHTML = (sh, no) => `<div class="pnl ${sh.done ? 'done' : ''}" data-shot="${sh.id}">
+      <div class="pnl-hd"><b class="shotno">${no}</b>
+        <span class="pnl-in"><input list="dl-size" data-f="size" value="${esc(sh.size)}" placeholder="景别"><input list="dl-move" data-f="move" value="${esc(sh.move)}" placeholder="运镜"></span>
+        <button class="pnl-x" data-act="draw" title="放大画">⤢</button></div>
+      <div class="pnl-fr" style="aspect-ratio:${aw}/${ah}">${sh.sketch ? `<img src="${sh.sketch}" alt="" draggable="false">` : ''}</div>
+      <textarea data-f="desc" rows="2" placeholder="画面内容">${esc(sh.desc)}</textarea>
+    </div>`;
+  const sheetBody = () => `<div class="sheet-tools">
+      <button class="btn sm ${SH.tool === 'pen' ? 'primary' : ''}" data-sh="tool:pen">✎ 笔</button>
+      <button class="btn sm ${SH.tool === 'eraser' ? 'primary' : ''}" data-sh="tool:eraser">橡皮</button>
+      <span class="sep"></span>
+      ${COLORS.map(c => `<button class="swb ${SH.color === c && SH.tool === 'pen' ? 'on' : ''}" data-sh="color:${c}" style="background:${c}" title="颜色"></button>`).join('')}
+      <span class="sep"></span>
+      ${[[1.5, '细'], [2.5, '中'], [4, '粗']].map(([v, n]) => `<button class="btn sm ${SH.size === v ? 'primary' : ''}" data-sh="size:${v}">${n}</button>`).join('')}
+      <span class="sep"></span>
+      <button class="btn sm" data-sh="undo">↶ 撤销</button>
+      <label class="small row" style="gap:4px"><input type="checkbox" data-sh-finger ${SH.finger ? 'checked' : ''}>手指也能画</label>
+      <span class="small muted">${SH.finger ? '手指在画格里画，滚动请拖画格外的地方' : 'Pencil 或鼠标直接在格子里画，手指照常滚动页面'}</span>
+    </div>
+    ${shown.map(g => `<section class="bd-scene" ${g.s ? `data-sid="${g.s.id}"` : ''}>
+      <div class="bd-sh">${headOf(g)}<span class="chip">${g.shots.length} 格</span>
+        ${g.s ? `<button class="btn sm" data-act="shot-add">＋ 1 格</button><button class="btn sm" data-act="shot-add" data-n="3">＋ 3 格</button>` : ''}</div>
+      <div class="pgrid ${PANEL_W[p.aspect] < 200 ? 'narrow' : ''}" style="--pw:${PANEL_W[p.aspect]}px">${g.shots.map((sh, i) => panelHTML(sh, noOf(g, i))).join('')}</div>
+      ${g.shots.length ? '' : `<div class="small muted" style="padding:4px 0 6px">点「＋ 3 格」开始画</div>`}
+    </section>`).join('')}`;
+
+  /* ---- 镜头表 ---- */
+  const rowHTML = (sh, no) => `<tr data-shot="${sh.id}" class="${sh.done ? 'done' : ''}">
+      <td class="no">${no}</td>
+      <td><input list="dl-size" data-f="size" value="${esc(sh.size)}"></td>
+      <td><input list="dl-angle" data-f="angle" value="${esc(sh.angle)}"></td>
+      <td><input list="dl-move" data-f="move" value="${esc(sh.move)}"></td>
+      <td><input data-f="dur" value="${esc(sh.dur)}" inputmode="decimal"></td>
+      <td><textarea data-f="desc" rows="1">${esc(sh.desc)}</textarea></td>
+      <td><textarea data-f="audio" rows="1">${esc(sh.audio)}</textarea></td>
+      <td><textarea data-f="note" rows="1">${esc(sh.note)}</textarea></td>
+      <td class="c"><input type="checkbox" data-f="done" ${sh.done ? 'checked' : ''}></td>
+      <td class="c"><button class="xbtn" data-act="shot-del" title="删除">×</button></td></tr>`;
+  const listBody = () => `<div class="small muted" style="margin:-4px 0 10px">回车跳到下一行同一格，最后一行按回车会自动加一个镜头 · Shift+回车换行</div>
+    <div class="sl-wrap"><table class="sl">
+      <colgroup><col style="width:58px"><col style="width:82px"><col style="width:76px"><col style="width:76px"><col style="width:56px"><col><col style="width:22%"><col style="width:15%"><col style="width:42px"><col style="width:34px"></colgroup>
+      <thead><tr><th>镜号</th><th>景别</th><th>角度</th><th>运镜</th><th>秒</th><th>画面内容</th><th>台词 / 声音</th><th>备注</th><th class="c">已拍</th><th></th></tr></thead>
+      <tbody>${shown.map(g => {
+        const d = g.shots.reduce((n, s) => n + (parseFloat(s.dur) || 0), 0);
+        return `<tr class="sl-sc" ${g.s ? `data-sid="${g.s.id}"` : ''}><td colspan="10"><div class="row">${headOf(g)}<span class="small muted">${g.shots.length} 镜 · ${durLabel(d)}</span><span style="flex:1"></span>${g.s ? `<button class="btn sm" data-act="shot-add">＋ 镜头</button>` : ''}</div></td></tr>`
+          + g.shots.map((sh, i) => rowHTML(sh, noOf(g, i))).join('');
+      }).join('')}</tbody></table></div>`;
+
+  const tools = bv === 'list'
+    ? `<button class="btn" data-act="export-csv">导出表格 CSV</button><button class="btn" data-go="#/p/${p.id}/print/shotlist">打印镜头表 / PDF</button>`
+    : `<button class="btn" data-go="#/p/${p.id}/print/board">打印分镜 / PDF</button>`;
+  view().innerHTML = `<div class="wrap ${bv === 'list' ? 'wide' : ''}">
+    <datalist id="dl-size">${SIZES.map(x => `<option value="${x}">`).join('')}</datalist>
+    <datalist id="dl-move">${MOVES.map(x => `<option value="${x}">`).join('')}</datalist>
+    <datalist id="dl-angle">${ANGLES.map(x => `<option value="${x}">`).join('')}</datalist>
+    <div class="bd-tools">
+      <div class="seg">${[['cards', '卡片'], ['sheet', '画板'], ['list', '镜头表']].map(([k, n]) => `<button data-bv="${k}" class="${bv === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <select class="text" style="width:auto" data-act="board-filter"><option value="all">全部场次</option>${A.scenes.map(s => `<option value="${s.id}" ${s.id === filt ? 'selected' : ''}>${s.no}. ${esc((s.heading || '未命名').slice(0, 24))}</option>`).join('')}${groups.some(g => !g.s) ? `<option value="orphan" ${filt === 'orphan' ? 'selected' : ''}>未关联场景</option>` : ''}</select>
+      <select class="text" style="width:auto" data-bind="aspect">${Object.keys(ASPECTS).map(k => `<option value="${k}" ${k === p.aspect ? 'selected' : ''}>画幅 ${ASPECT_NAME[k]}</option>`).join('')}</select>
+      <span class="small muted">${shots.length} 镜 · 草图 ${shots.filter(s => s.sketch).length} · 预计 ${durLabel(dur)}</span>
+      <span style="flex:1"></span>${tools}
+    </div>
+    ${!A.scenes.length && !shots.length ? `<div class="card empty-hint">剧本里还没有场景。先去「剧本」写场景标题（如「内景. 咖啡馆 - 日」），这里会按场景列出来。</div>`
+      : bv === 'sheet' ? `<div id="sheet" class="${SH.finger ? 'finger' : ''}">${sheetBody()}</div>` : bv === 'list' ? listBody() : cardsBody()}
+  </div>`;
+  $$('#view .sf textarea, #view .sl textarea').forEach(autogrow);
+  if (bv === 'sheet') SH.bind($('#sheet'));
+}
+function shotCSV(p) {
+  const A = analyze(p), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['场次', '场景', '镜号', '景别', '角度', '运镜', '时长(秒)', '画面内容', '台词/声音', '备注', '已拍']];
+  shotGroups(p, A).forEach(g => g.shots.forEach((sh, i) => rows.push([g.s ? g.s.no : '', g.s ? g.s.heading : '未关联', g.s ? `${g.s.no}-${i + 1}` : `?-${i + 1}`, sh.size, sh.angle, sh.move, sh.dur, sh.desc, sh.audio, sh.note, sh.done ? '是' : ''])));
+  return '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n');
+}
+
+/* ---- 画板：在格子里直接画 ---- */
+const SH = {
+  tool: 'pen', color: '#111111', size: 2.5, finger: false, penSeen: false, act: null, undo: [], idleT: null, root: null,
+  bind(root) {
+    SH.root = root;
+    root.addEventListener('pointerdown', SH.down);
+    root.addEventListener('pointermove', SH.move);
+    root.addEventListener('pointerup', SH.up);
+    root.addEventListener('pointercancel', SH.up);
+    const block = e => { if (!e.target.closest || !e.target.closest('.pnl-fr')) return; if (SH.finger || [...e.touches].some(t => t.touchType === 'stylus')) e.preventDefault(); };
+    root.addEventListener('touchstart', block, {passive: false});
+    root.addEventListener('touchmove', block, {passive: false});
+    root.addEventListener('click', e => {
+      const b = e.target.closest('[data-sh]'); if (!b) return;
+      const [k, v] = b.dataset.sh.split(':');
+      if (k === 'tool') SH.tool = v;
+      else if (k === 'color') { SH.color = v; SH.tool = 'pen'; }
+      else if (k === 'size') SH.size = +v;
+      else if (k === 'undo') return SH.doUndo();
+      SH.refreshTools();
+    });
+    root.addEventListener('change', e => { if (e.target.matches('[data-sh-finger]')) { SH.finger = e.target.checked; root.classList.toggle('finger', SH.finger); SH.refreshTools(); } });
+  },
+  refreshTools() {
+    const r = SH.root; if (!r) return;
+    $$('[data-sh^="tool:"]', r).forEach(b => b.classList.toggle('primary', b.dataset.sh === 'tool:' + SH.tool));
+    $$('[data-sh^="color:"]', r).forEach(b => b.classList.toggle('on', SH.tool === 'pen' && b.dataset.sh === 'color:' + SH.color));
+    $$('[data-sh^="size:"]', r).forEach(b => b.classList.toggle('primary', +b.dataset.sh.slice(5) === SH.size));
+  },
+  dims() { const [aw, ah] = ASPECTS[S.cur.aspect]; const W = aw >= ah ? 1600 : 900; return [W, Math.round(W * ah / aw)]; },
+  activate(fr) {
+    const pnl = fr.closest('[data-shot]'), shot = findShot(pnl.dataset.shot); if (!shot) return null;
+    const [W, H] = SH.dims();
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const base = document.createElement('canvas'); base.width = W; base.height = H;
+    const bctx = base.getContext('2d'); bctx.fillStyle = '#fff'; bctx.fillRect(0, 0, W, H);
+    const a = {id: shot.id, fr, cv, ctx: cv.getContext('2d'), base, W, H, strokes: [], cur: null};
+    const img = $('img', fr);
+    if (img && img.src) {
+      const put = () => { bctx.drawImage(img, 0, 0, W, H); SH.redraw(a); };
+      if (img.complete && img.naturalWidth) bctx.drawImage(img, 0, 0, W, H); else img.addEventListener('load', put, {once: true});
+    }
+    fr.appendChild(cv); fr.classList.add('on');
+    SH.redraw(a);
+    return a;
+  },
+  redraw(a) {
+    const c = a.ctx; c.globalCompositeOperation = 'source-over'; c.drawImage(a.base, 0, 0);
+    a.strokes.forEach(s => SH.drawStroke(a, s));
+  },
+  seg(a, s, p, q) { const c = a.ctx; c.strokeStyle = s.eraser ? '#fff' : s.color; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = (p.w + q.w) / 2; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke(); },
+  dot(a, s, p) { const c = a.ctx; c.fillStyle = s.eraser ? '#fff' : s.color; c.beginPath(); c.arc(p.x, p.y, p.w / 2, 0, Math.PI * 2); c.fill(); },
+  drawStroke(a, s) { const P = s.pts; if (!P.length) return; SH.dot(a, s, P[0]); for (let i = 1; i < P.length; i++) SH.seg(a, s, P[i - 1], P[i]); },
+  addPt(a, ev) {
+    const r = a.cv.getBoundingClientRect(), k = a.W / r.width;
+    const pt = {x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * a.H / r.height};
+    const base = (a.cur.eraser ? SH.size * 4 : SH.size) * k;
+    pt.w = ev.pointerType === 'pen' ? base * (0.35 + (ev.pressure || 0.5) * 1.3) : base;
+    const P = a.cur.pts; P.push(pt);
+    if (P.length > 1) SH.seg(a, a.cur, P[P.length - 2], pt); else SH.dot(a, a.cur, pt);
+  },
+  down(e) {
+    const fr = e.target.closest('.pnl-fr'); if (!fr) return;
+    if (e.pointerType === 'pen') SH.penSeen = true;
+    if (e.pointerType === 'touch' && (!SH.finger || SH.penSeen)) return;
+    if (e.button > 0) return;
+    e.preventDefault();
+    clearTimeout(SH.idleT);
+    if (SH.act && SH.act.fr !== fr) SH.deactivate();
+    if (!SH.act) SH.act = SH.activate(fr);
+    const a = SH.act; if (!a) return;
+    try { fr.setPointerCapture(e.pointerId); } catch (err) {}
+    a.cur = {pid: e.pointerId, color: SH.color, eraser: SH.tool === 'eraser', pts: []};
+    a.strokes.push(a.cur); SH.addPt(a, e);
+  },
+  move(e) {
+    const a = SH.act; if (!a || !a.cur || e.pointerId !== a.cur.pid) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (evs.length ? evs : [e]).forEach(ev => SH.addPt(a, ev));
+  },
+  up(e) {
+    const a = SH.act; if (!a || !a.cur || e.pointerId !== a.cur.pid) return;
+    a.cur = null;
+    clearTimeout(SH.idleT); SH.idleT = setTimeout(SH.commit, 1200);
+  },
+  commit() {
+    clearTimeout(SH.idleT);
+    const a = SH.act; if (!a || !a.strokes.length || !S.cur) return;
+    const shot = findShot(a.id); if (!shot) return;
+    SH.undo.push({id: a.id, before: shot.sketch}); if (SH.undo.length > 60) SH.undo.shift();
+    shot.sketch = a.cv.toDataURL('image/png');
+    a.base.getContext('2d').drawImage(a.cv, 0, 0); a.strokes = [];
+    let img = $('img', a.fr); if (!img) { img = document.createElement('img'); img.alt = ''; img.draggable = false; a.fr.insertBefore(img, a.cv); }
+    img.src = shot.sketch;
+    touch();
+  },
+  deactivate() {
+    const a = SH.act; if (!a) return;
+    SH.commit(); a.cv.remove(); a.fr.classList.remove('on'); SH.act = null;
+  },
+  flush() { if (SH.act) SH.deactivate(); SH.root = null; },
+  doUndo() {
+    const a = SH.act;
+    if (a && a.strokes.length && !a.cur) { a.strokes.pop(); SH.redraw(a); clearTimeout(SH.idleT); if (a.strokes.length) SH.idleT = setTimeout(SH.commit, 1200); return; }
+    const u = SH.undo.pop(); if (!u) return toast('没有可以撤销的了');
+    const shot = findShot(u.id); if (!shot) return;
+    shot.sketch = u.before; touch();
+    if (a && a.id === u.id) { a.cv.remove(); a.fr.classList.remove('on'); SH.act = null; }
+    const fr = $(`#sheet [data-shot="${u.id}"] .pnl-fr`);
+    if (fr) fr.innerHTML = shot.sketch ? `<img src="${shot.sketch}" alt="" draggable="false">` : '';
+  }
+};
+function findShot(id) { return S.cur.board.shots.find(s => s.id === id); }
+function newShot(sceneId) { return {id: uid(), sceneId, size: '', move: '', angle: '', dur: '', desc: '', audio: '', note: '', sketch: '', done: false}; }
+
+/* ---- sketch pad ---- */
+function openSketch(shot, label) {
+  const p = S.cur, [aw, ah] = ASPECTS[p.aspect];
+  const W = aw >= ah ? 1600 : 900, H = Math.round(W * ah / aw);
+  const COLORS = ['#111111', '#8a8a8a', '#d23b2a', '#2b62c9'];
+  let tool = 'pen', color = COLORS[0], size = 8, penSeen = false, cur = null, base = null, dirty = false;
+  const strokes = []; let redo = [];
+  const ov = document.createElement('div'); ov.className = 'sk';
+  ov.style.webkitUserSelect = 'none'; ov.style.userSelect = 'none'; ov.style.webkitTouchCallout = 'none';
+  ov.innerHTML = `<div class="sk-bar">
+      <span class="title">${esc(label)}</span>
+      <button data-tool="pen" class="on">✎ 笔</button><button data-tool="eraser">橡皮</button><span class="sep"></span>
+      ${COLORS.map(c => `<button class="sw ${c === color ? 'on' : ''}" data-color="${c}" style="background:${c}" title="颜色"></button>`).join('')}<span class="sep"></span>
+      <button data-size="4">细</button><button data-size="8" class="on">中</button><button data-size="16">粗</button><span class="sep"></span>
+      <button data-k="undo">↶ 撤销</button><button data-k="redo">↷</button><button data-k="clear">清空</button><button data-k="grid">三分线</button>
+      <span style="flex:1"></span><button data-k="cancel">取消</button><button data-k="save" class="on">完成</button></div>
+    <div class="sk-stage"><div class="sk-box"><canvas></canvas><div class="sk-guides hidden"></div></div></div>
+    <div class="sk-info">用 Apple Pencil 画时会自动忽略手掌 · 红色适合画人物走位和运镜方向 · 三分线只是参考，不会画进图里</div>`;
+  document.body.appendChild(ov);
+  document.body.style.overflow = 'hidden';
+  const cv = $('canvas', ov), ctx = cv.getContext('2d'), box = $('.sk-box', ov), stage = $('.sk-stage', ov);
+  cv.width = W; cv.height = H;
+  const fit = () => { const sw = stage.clientWidth - 28, sh = stage.clientHeight - 28; const k = Math.min(sw / W, sh / H); box.style.width = Math.floor(W * k) + 'px'; box.style.height = Math.floor(H * k) + 'px'; };
+  fit(); addEventListener('resize', fit);
+  const clearWhite = () => { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); };
+  const dot = (s, a) => { ctx.fillStyle = s.eraser ? '#fff' : s.color; ctx.beginPath(); ctx.arc(a.x, a.y, a.w / 2, 0, Math.PI * 2); ctx.fill(); };
+  const seg = (s, a, b) => { ctx.strokeStyle = s.eraser ? '#fff' : s.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = (a.w + b.w) / 2; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+  const drawStroke = s => { const P = s.pts; if (!P.length) return; dot(s, P[0]); for (let i = 1; i < P.length; i++) seg(s, P[i - 1], P[i]); };
+  const lastClear = () => { for (let i = strokes.length - 1; i >= 0; i--) if (strokes[i].clear) return i; return -1; };
+  const redraw = () => { clearWhite(); const lc = lastClear(); if (lc < 0 && base) ctx.drawImage(base, 0, 0, W, H); for (let i = lc + 1; i < strokes.length; i++) drawStroke(strokes[i]); };
+  clearWhite();
+  if (shot.sketch) { const img = new Image(); img.onload = () => { base = img; redraw(); }; img.src = shot.sketch; }
+  const pos = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height}; };
+  const addPt = ev => {
+    const pt = pos(ev), b = cur.eraser ? size * 5 : size;
+    pt.w = ev.pointerType === 'pen' ? b * (0.35 + (ev.pressure || 0.5) * 1.3) : b;
+    const P = cur.pts; P.push(pt);
+    if (P.length > 1) seg(cur, P[P.length - 2], pt); else dot(cur, pt);
+  };
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'pen') penSeen = true;
+    if (penSeen && e.pointerType === 'touch') return;
+    if (e.button > 0) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    cur = {pid: e.pointerId, color, eraser: tool === 'eraser', pts: []};
+    strokes.push(cur); redo = []; dirty = true; addPt(e);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!cur || e.pointerId !== cur.pid) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (evs.length ? evs : [e]).forEach(addPt);
+  });
+  const up = e => { if (cur && e.pointerId === cur.pid) cur = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  ov.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+  const close = () => { removeEventListener('resize', fit); document.removeEventListener('keydown', kd, true); ov.remove(); document.body.style.overflow = ''; };
+  const save = () => {
+    const lc = lastClear();
+    const empty = (lc >= 0 || !base) && strokes.slice(lc + 1).length === 0;
+    if (dirty) { shot.sketch = empty ? '' : cv.toDataURL('image/png'); touch(); }
+    close();
+    if (S.view === 'board') renderBoard();
+  };
+  const cancel = async () => { if (dirty && strokes.length && !(await confirmBox('放弃这次修改？', '这次画的内容不会保存。', '放弃', true))) return; close(); };
+  const kd = e => {
+    if ($('.mask')) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); }
+    else if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); e.stopPropagation(); act(e.shiftKey ? 'redo' : 'undo'); }
+  };
+  document.addEventListener('keydown', kd, true);
+  const act = k => {
+    if (k === 'undo' && strokes.length) { redo.push(strokes.pop()); dirty = true; redraw(); }
+    else if (k === 'redo' && redo.length) { strokes.push(redo.pop()); dirty = true; redraw(); }
+    else if (k === 'clear') { strokes.push({clear: true, pts: []}); redo = []; dirty = true; redraw(); }
+    else if (k === 'grid') { $('.sk-guides', ov).classList.toggle('hidden'); $('[data-k="grid"]', ov).classList.toggle('on'); }
+    else if (k === 'save') save();
+    else if (k === 'cancel') cancel();
+  };
+  $('.sk-bar', ov).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tool) { tool = b.dataset.tool; $$('[data-tool]', ov).forEach(x => x.classList.toggle('on', x === b)); }
+    else if (b.dataset.color) { color = b.dataset.color; tool = 'pen'; $$('[data-color]', ov).forEach(x => x.classList.toggle('on', x === b)); $$('[data-tool]', ov).forEach(x => x.classList.toggle('on', x.dataset.tool === 'pen')); }
+    else if (b.dataset.size) { size = +b.dataset.size; $$('[data-size]', ov).forEach(x => x.classList.toggle('on', x === b)); }
+    else if (b.dataset.k) act(b.dataset.k);
+  });
+}
+
+/* ================= schedule ================= */
+function propsForScenes(p, nos) {
+  const set = new Set(nos);
+  return p.setting.props.filter(x => (String(x.scenes || '').match(/\d+/g) || []).some(n => set.has(+n)));
+}
+function renderSchedule() {
+  const p = S.cur, A = analyze(p), days = p.schedule.days;
+  const where = new Map(); days.forEach((d, di) => d.items.forEach(it => where.set(it.sceneId, di)));
+  const shotCount = new Map(); p.board.shots.forEach(s => shotCount.set(s.sceneId, (shotCount.get(s.sceneId) || 0) + 1));
+  const unsched = A.scenes.filter(s => !where.has(s.id));
+  const allItems = days.flatMap(d => d.items).filter(i => A.byId.has(i.sceneId));
+  const doneN = allItems.filter(i => i.done).length;
+  const dayOpts = cur => days.map((d, i) => i === cur ? '' : `<option value="${d.id}">第${i + 1}天${d.date ? ' ' + dateLabel(d.date) : ''}</option>`).join('');
+  const strip = (s, it, di) => {
+    const cls = `strip ie-${s.ie === 'int' ? 'int' : 'ext'} tod-${s.tod === 'night' ? 'night' : 'day'}${it && it.done ? ' done' : ''}`;
+    const meta = [s.chars.length ? s.chars.join('、') : '无对白角色', `${eighthsLabel(s.eighths)} 页`, `${shotCount.get(s.id) || 0} 镜`, s.firstAction ? s.firstAction.slice(0, 24) + (s.firstAction.length > 24 ? '…' : '') : ''].filter(Boolean).join(' · ');
+    const tag = [IE_LABEL[s.ie], s.todLabel].filter(Boolean).join(' ');
+    return `<div class="${cls}" data-sid="${s.id}"${it ? ` data-day="${days[di].id}"` : ''}>
+      <span class="sno">#${s.no}</span>
+      <div class="sinfo"><div class="h">${tag ? `<span class="chip" style="margin-right:6px">${esc(tag)}</span>` : ''}${esc(s.loc || s.heading || '（场景标题未写）')}</div><div class="m">${esc(meta)}</div></div>
+      <div class="ops">${it
+        ? `<label class="small" style="display:flex;align-items:center;gap:3px"><input type="checkbox" data-act="item-done" ${it.done ? 'checked' : ''}>已拍</label>
+           <button class="btn sm ghost" data-act="item-up">↑</button><button class="btn sm ghost" data-act="item-down">↓</button>
+           <select data-act="item-move"><option value="">改到…</option>${dayOpts(di)}<option value="__new">＋ 新拍摄日</option></select>
+           <button class="xbtn" data-act="item-remove" title="移回未排期">×</button>`
+        : `<select data-act="item-add"><option value="">排进…</option>${dayOpts(-1)}<option value="__new">＋ 新拍摄日</option></select>`}</div>
+    </div>`;
+  };
+  const dayHTML = (d, i) => {
+    const ss = d.items.map(it => ({it, s: A.byId.get(it.sceneId)}));
+    const valid = ss.filter(x => x.s);
+    const chars = [...new Set(valid.flatMap(x => x.s.chars))];
+    const props = propsForScenes(p, valid.map(x => x.s.no));
+    const e8 = valid.reduce((n, x) => n + x.s.eighths, 0);
+    const shots = valid.reduce((n, x) => n + (shotCount.get(x.s.id) || 0), 0);
+    return `<div class="card day" data-day="${d.id}">
+      <div class="day-hd"><span class="dn">第${i + 1}天</span>
+        <input type="date" data-df="date" value="${esc(d.date)}"><input type="time" data-df="call" value="${esc(d.call)}" title="集合时间">
+        <input class="loc" data-df="loc" value="${esc(d.loc)}" placeholder="拍摄地点">
+        <button class="btn sm ghost" data-act="day-up" title="上移">↑</button><button class="btn sm ghost" data-act="day-down" title="下移">↓</button><button class="btn sm ghost danger" data-act="day-del">删除</button></div>
+      <div class="day-meta">${valid.length} 场 · 约 ${eighthsLabel(e8 || 0)} 页 · ${shots} 镜 · 已拍 ${valid.filter(x => x.it.done).length}/${valid.length}<br>
+        角色：${chars.length ? esc(chars.join('、')) : '—'}<br>道具：${props.length ? props.map(x => `${esc(x.name)}${x.ready ? '✓' : ''}`).join('、') : '—'}</div>
+      ${ss.map(x => x.s ? strip(x.s, x.it, i) : `<div class="strip" data-sid="${x.it.sceneId}" data-day="${d.id}"><div class="sinfo"><div class="h muted">（这一场在剧本里被删掉了）</div></div><div class="ops"><button class="xbtn" data-act="item-remove">×</button></div></div>`).join('') || `<div class="small muted" style="padding:6px 0">还没排场次，从上面「未排期」里排进来</div>`}
+      <textarea class="text autogrow" data-df="note" rows="2" placeholder="备注：器材、服装、交通、注意事项…" style="margin-top:6px">${esc(d.note)}</textarea>
+    </div>`;
+  };
+  view().innerHTML = `<div class="wrap">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">执行表</h2>
+      <div class="row"><button class="btn" data-go="#/p/${p.id}/print/schedule">打印通告 / PDF</button><button class="btn primary" data-act="day-add">＋ 新拍摄日</button></div></div>
+    <div class="sch-sum"><span><b>${days.length}</b> 个拍摄日</span><span>已排 <b>${A.scenes.length - unsched.length}</b>/${A.scenes.length} 场</span><span>已拍 <b>${doneN}</b>/${A.scenes.length} 场</span></div>
+    <div class="legend"><span><i style="background:#fff;border:1px solid #ccc"></i>内景 · 日</span><span><i style="background:#e2b93b"></i>外景 · 日</span><span><i style="background:#5a7fc0"></i>内景 · 夜</span><span><i style="background:#3f8f5f"></i>外景 · 夜</span><span class="muted">（颜色是行业里场景条的惯例，方便把同类场次排在一起拍）</span></div>
+    ${A.scenes.length ? '' : `<div class="card empty-hint">剧本里还没有场景，先去写剧本。</div>`}
+    ${unsched.length ? `<div class="card" style="margin-bottom:16px"><h3>未排期 · ${unsched.length} 场</h3>${unsched.map(s => strip(s, null, -1)).join('')}</div>` : (A.scenes.length ? `<div class="banner info">所有场次都排进拍摄日了。</div>` : '')}
+    ${days.map(dayHTML).join('')}
+  </div>`;
+  $$('#view textarea.autogrow').forEach(autogrow);
+}
+function findDay(id) { return S.cur.schedule.days.find(d => d.id === id); }
+function addDay() { const d = {id: uid(), date: '', call: '', loc: '', note: '', items: []}; S.cur.schedule.days.push(d); return d; }
+function removeItem(sceneId) { S.cur.schedule.days.forEach(d => { d.items = d.items.filter(i => i.sceneId !== sceneId); }); }
+
+/* ================= print ================= */
+function paginate(blocks, P) {
+  const W = P.w - P.ml - P.mr;
+  const probe = document.createElement('div'); probe.className = 'pg-body measure'; probe.style.width = W + 'in';
+  probe.innerHTML = '<div class="el" data-t="action">x</div>' + TYPES.map(t => `<div class="el" data-t="${t}">x</div>`).join('');
+  document.body.appendChild(probe);
+  const MT = {}; [...probe.children].slice(1).forEach(d => { MT[d.dataset.t] = parseFloat(getComputedStyle(d).marginTop) || 0; });
+  probe.remove();
+  const items = blocks.filter(b => b.x.trim());
+  const meas = document.createElement('div'); meas.className = 'pg-body measure'; meas.style.width = W + 'in';
+  items.forEach(b => { const d = document.createElement('div'); d.className = 'el'; d.dataset.t = b.t; d.style.marginTop = '0'; d.textContent = b.x.trim(); meas.appendChild(d); });
+  document.body.appendChild(meas);
+  const Hs = [...meas.children].map(d => d.getBoundingClientRect().height);
+  meas.remove();
+  const avail = (P.h - P.mt - P.mb) * 96 - 2;
+  const cost = (i, first) => (first ? 0 : MT[items[i].t]) + Hs[i];
+  const pages = []; let cur = [], used = 0;
+  for (let i = 0; i < items.length; i++) {
+    const t = items[i].t; let g = i;
+    if (t === 'scene' && i + 1 < items.length) g = i + 1;
+    if (t === 'character') { let j = i + 1; while (j < items.length && items[j].t === 'paren') j++; g = j < items.length && items[j].t === 'dialogue' ? j : Math.min(j, items.length - 1); }
+    if (t === 'paren' && i + 1 < items.length && items[i + 1].t === 'dialogue') g = i + 1;
+    let need = cost(i, !cur.length), gneed = need;
+    for (let k = i + 1; k <= g; k++) gneed += cost(k, false);
+    if (cur.length && used + gneed > avail) { pages.push(cur); cur = []; used = 0; need = cost(i, true); }
+    cur.push(items[i]); used += need;
+  }
+  if (cur.length) pages.push(cur);
+  return pages;
+}
+function fitSheets(wIn) { const el = $('#sheets'); if (!el) return; const z = Math.min(1, (innerWidth - 24) / (wIn * 96)); el.style.zoom = z < 0.999 ? z.toFixed(3) : ''; }
+function setPageCSS(css) { let s = $('#pgsize'); if (!s) { s = document.createElement('style'); s.id = 'pgsize'; document.head.appendChild(s); } s.textContent = css; }
+function renderPrint(kind) {
+  const p = S.cur, P = PAPER[p.paper], A = analyze(p);
+  const mod = kind === 'shotlist' ? 'board' : kind;
+  renderShell(mod);
+  const back = `#/p/${p.id}/${mod}`;
+  const paperSel = `<select class="text" style="width:auto" data-act="paper">${Object.keys(PAPER).map(k => `<option value="${k}" ${k === p.paper ? 'selected' : ''}>${PAPER[k].name}</option>`).join('')}</select>`;
+  let tools = '', html = '', wIn = P.w;
+  if (kind === 'script') {
+    const pages = paginate(p.script.blocks, P);
+    const no = new Map(A.scenes.map(s => [s.id, s.no]));
+    const sheets = [];
+    if (S.po.cover) sheets.push(`<div class="sheet" style="width:${P.w}in;height:${P.h}in"><div class="titlepage"><div class="tt">${esc(p.title)}</div><div class="by">编剧<br>${esc(p.author || '')}</div><div class="ft">${new Date().getFullYear()}年${new Date().getMonth() + 1}月</div></div></div>`);
+    pages.forEach((pg, i) => sheets.push(`<div class="sheet" style="width:${P.w}in;height:${P.h}in">${i ? `<div class="pnum" style="right:${P.mr}in">${i + 1}.</div>` : ''}<div class="pg-body" style="left:${P.ml}in;top:${P.mt}in;width:${P.w - P.ml - P.mr}in">${pg.map(b => `<div class="el" data-t="${b.t}">${b.t === 'scene' && S.po.sceneNo && no.has(b.id) ? `<span class="sn" style="left:-.7in">${no.get(b.id)}</span><span class="sn" style="right:-.55in">${no.get(b.id)}</span>` : ''}${esc(b.x.trim())}</div>`).join('')}</div></div>`));
+    tools = `${paperSel}<label class="row small"><input type="checkbox" data-po="cover" ${S.po.cover ? 'checked' : ''}>封面</label><label class="row small"><input type="checkbox" data-po="sceneNo" ${S.po.sceneNo ? 'checked' : ''}>场号</label><span class="small muted">正文 ${pages.length} 页</span>`;
+    html = `<div class="sheets" id="sheets">${sheets.join('') || '<div class="empty-hint">剧本还是空的</div>'}</div>`;
+    setPageCSS(`@page{size:${P.css};margin:0}`);
+  } else if (kind === 'shotlist') {
+    const groups = shotGroups(p, A).filter(g => g.shots.length);
+    const total = p.board.shots.reduce((n, s) => n + (parseFloat(s.dur) || 0), 0);
+    wIn = P.h;
+    html = `<div class="sheets" id="sheets"><div class="doc" style="width:${P.h}in"><h1>${esc(p.title)} · 镜头表</h1><div class="sub">${esc(p.author)} ${ASPECT_NAME[p.aspect]} · ${p.board.shots.length} 镜 · 合计约 ${Math.floor(total / 60)}分${Math.round(total % 60)}秒</div>
+      <table class="cs-tbl"><thead><tr><th style="width:6%">镜号</th><th style="width:7%">景别</th><th style="width:7%">角度</th><th style="width:7%">运镜</th><th style="width:5%">秒</th><th>画面内容</th><th style="width:22%">台词 / 声音</th><th style="width:14%">备注</th><th style="width:4%">✓</th></tr></thead>
+      <tbody>${groups.map(g => `<tr class="cs-sc"><td colspan="9">${g.s ? `${g.s.no}. ${esc(g.s.heading)}` : '未关联场景'}</td></tr>` + g.shots.map((sh, i) => `<tr><td>${g.s ? g.s.no : '?'}-${i + 1}</td><td>${esc(sh.size)}</td><td>${esc(sh.angle)}</td><td>${esc(sh.move)}</td><td>${esc(sh.dur)}</td><td>${esc(sh.desc)}</td><td>${esc(sh.audio)}</td><td>${esc(sh.note)}</td><td>${sh.done ? '✓' : ''}</td></tr>`).join('')).join('') || '<tr><td colspan="9" style="color:#888">还没有镜头</td></tr>'}</tbody></table></div></div>`;
+    tools = `${paperSel}<span class="small muted">横向打印</span>`;
+    setPageCSS(`@page{size:${P.land};margin:.45in}`);
+  } else if (kind === 'board') {
+    const [aw, ah] = ASPECTS[p.aspect], r = aw / ah, cols = r >= 1.3 ? 3 : (r >= 0.95 ? 4 : 5);
+    const groups = shotGroups(p, A).filter(g => g.s && g.shots.length);
+    wIn = P.h;
+    html = `<div class="sheets" id="sheets"><div class="doc" style="width:${P.h}in"><h1>${esc(p.title)} · 分镜</h1><div class="sub">${esc(p.author)} ${ASPECT_NAME[p.aspect]} · ${p.board.shots.length} 镜</div>
+      ${groups.map(g => `<div class="bp-scene"><div class="hd">${g.s.no}. ${esc(g.s.heading)}</div><div class="bp-grid" style="grid-template-columns:repeat(${cols},1fr)">${g.shots.map((sh, i) => `<div class="bp-shot"><div class="fr" style="aspect-ratio:${aw}/${ah}">${sh.sketch ? `<img src="${sh.sketch}">` : ''}</div><div class="meta"><span>${g.s.no}-${i + 1}</span><span>${esc([sh.size, sh.angle, sh.move].filter(Boolean).join(' / '))}${sh.dur ? ` · ${esc(sh.dur)}秒` : ''}</span></div><div>${esc(sh.desc)}</div>${sh.audio ? `<div style="color:#555">♪ ${esc(sh.audio)}</div>` : ''}${sh.note ? `<div style="color:#777">※ ${esc(sh.note)}</div>` : ''}</div>`).join('')}</div></div>`).join('') || '<div class="muted">还没有镜头</div>'}</div></div>`;
+    tools = `${paperSel}<span class="small muted">横向打印</span>`;
+    setPageCSS(`@page{size:${P.land};margin:.45in}`);
+  } else {
+    const shotCount = new Map(); p.board.shots.forEach(s => shotCount.set(s.sceneId, (shotCount.get(s.sceneId) || 0) + 1));
+    const days = p.schedule.days;
+    html = `<div class="sheets" id="sheets"><div class="doc" style="width:${P.w}in"><h1>${esc(p.title)} · 拍摄通告</h1><div class="sub">${esc(p.author)} · ${days.length} 个拍摄日 · 共 ${A.scenes.length} 场</div>
+      ${days.map((d, i) => {
+        const ss = d.items.map(it => ({it, s: A.byId.get(it.sceneId)})).filter(x => x.s);
+        const chars = [...new Set(ss.flatMap(x => x.s.chars))], props = propsForScenes(p, ss.map(x => x.s.no));
+        return `<div class="cs-day ${S.po.dayPage && i ? 'newpage' : ''}"><div class="cs-hd"><b>第${i + 1}天 · ${dateLabel(d.date)}</b><span>${esc(d.loc || '地点未定')}${d.call ? ` · ${esc(d.call)} 集合` : ''}</span></div>
+          <table class="cs-tbl"><thead><tr><th style="width:5%">场</th><th style="width:7%">内/外</th><th style="width:8%">时间</th><th style="width:16%">地点</th><th>内容</th><th style="width:16%">角色</th><th style="width:7%">页</th><th style="width:6%">镜</th><th style="width:5%">✓</th></tr></thead>
+          <tbody>${ss.map(x => `<tr><td>${x.s.no}</td><td>${IE_LABEL[x.s.ie] || ''}</td><td>${esc(x.s.todLabel)}</td><td>${esc(x.s.loc)}</td><td>${esc(x.s.firstAction.slice(0, 50))}</td><td>${esc(x.s.chars.join('、'))}</td><td>${eighthsLabel(x.s.eighths)}</td><td>${shotCount.get(x.s.id) || 0}</td><td>${x.it.done ? '✓' : ''}</td></tr>`).join('') || '<tr><td colspan="9" style="color:#888">未排场次</td></tr>'}</tbody></table>
+          <div class="cs-note">角色：${esc(chars.join('、') || '—')}\n道具：${esc(props.map(x => x.name).join('、') || '—')}${d.note ? '\n备注：' + esc(d.note) : ''}</div></div>`;
+      }).join('') || '<div class="muted">还没有拍摄日</div>'}</div></div>`;
+    tools = `${paperSel}<label class="row small"><input type="checkbox" data-po="dayPage" ${S.po.dayPage ? 'checked' : ''}>每天单独一页</label>`;
+    setPageCSS(`@page{size:${P.css};margin:.5in}`);
+  }
+  view().innerHTML = `<div class="pv-tools"><button class="btn sm" data-go="${back}">‹ 返回</button>${tools}<span style="flex:1"></span><span class="small muted">在打印窗口里选「存储为 PDF」</span><button class="btn primary sm" data-act="do-print">打印 / 存为 PDF</button></div>${html}`;
+  fitSheets(wIn); S.printW = wIn;
+}
+
+/* ================= global events ================= */
+document.addEventListener('click', async e => {
+  const sb = e.target.closest('.seg button');
+  if (sb) {
+    [...sb.parentNode.children].forEach(x => x.classList.toggle('on', x === sb));
+    if (sb.dataset.bv) { S.boardView = sb.dataset.bv; Store.setMeta('boardView', S.boardView); renderBoard(); }
+    return;
+  }
+  const g = e.target.closest('[data-go]');
+  if (g && !e.target.closest('input,select,textarea,label')) { e.preventDefault(); return go(g.dataset.go); }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
+  const a = b.dataset.act, p = S.cur;
+  switch (a) {
+    case 'new-project': return newProjectDialog();
+    case 'theme': return themeDialog();
+    case 'import': return importFlow();
+    case 'backup': return backupAll(false);
+    case 'backup-share': return backupAll(true);
+    case 'dismiss-tip': await Store.setMeta('installTipOff', true); return renderHome();
+    case 'export': return exportProject(false);
+    case 'export-share': return exportProject(true);
+    case 'del-project':
+      if (await confirmBox(`删除「${esc(p.title)}」？`, '删除后无法恢复。建议先导出一份文件留底。', '删除', true)) { await Store.del(p.id); S.cur = null; S.pending = false; toast('已删除'); go('#/'); }
+      return;
+    case 'side-open': return $('#sp-side').classList.add('open');
+    case 'side-close': return $('#sp-side').classList.remove('open');
+    case 'undo': return ED.undo();
+    case 'redo': return ED.redo();
+    case 'export-fountain': ED.sync(); await saveFile(`${safeName(p.title)}.fountain`, toFountain(p), 'text/plain', false); return toast('已导出 Fountain 文本');
+    case 'char-add': p.setting.characters.push({id: uid(), name: '', age: '', role: '', desc: '', note: ''}); touch(); renderSetting(); { const r = $$('[data-coll="characters"]').pop(); r && !isCoarse() && $('input', r).focus(); } return;
+    case 'char-import': {
+      const have = new Set(p.setting.characters.map(c => cleanName(c.name)));
+      const names = [...analyze(p).names.keys()].filter(n => !have.has(n));
+      if (!names.length) return toast('剧本里的角色都已经在表里了');
+      names.forEach(n => p.setting.characters.push({id: uid(), name: n, age: '', role: '', desc: '', note: ''}));
+      touch(); renderSetting(); return toast(`加入了 ${names.length} 个角色`);
+    }
+    case 'prop-add': p.setting.props.push({id: uid(), name: '', scenes: '', desc: '', ready: false}); touch(); renderSetting(); { const r = $$('[data-coll="props"]').pop(); r && !isCoarse() && $('input', r).focus(); } return;
+    case 'row-del': {
+      const tr = b.closest('[data-coll]'), coll = p.setting[tr.dataset.coll], it = coll.find(x => x.id === tr.dataset.id);
+      if (it && (it.name || it.desc) && !(await confirmBox('删除这一行？', esc(it.name || ''), '删除', true))) return;
+      p.setting[tr.dataset.coll] = coll.filter(x => x.id !== tr.dataset.id); touch(); return renderSetting();
+    }
+    case 'toggle-text': { const sid = b.closest('[data-sid]').dataset.sid; S.textOpen.has(sid) ? S.textOpen.delete(sid) : S.textOpen.add(sid); return renderBoard(); }
+    case 'shot-add': {
+      const sid = b.closest('[data-sid]').dataset.sid, n = +b.dataset.n || 1;
+      const add = Array.from({length: n}, () => newShot(sid));
+      const arr = p.board.shots; let at = -1; arr.forEach((x, i) => { if (x.sceneId === sid) at = i; });
+      arr.splice(at < 0 ? arr.length : at + 1, 0, ...add); touch(); renderBoard();
+      const el = $(`[data-shot="${add[0].id}"]`);
+      if (el) { el.scrollIntoView({block: 'nearest'}); if (S.boardView === 'list' && !isCoarse()) { const f = $('[data-f="size"]', el); f && f.focus(); } }
+      return;
+    }
+    case 'export-csv': await saveFile(`${safeName(p.title)}_镜头表.csv`, shotCSV(p), 'text/csv', false); return;
+    case 'draw': {
+      SH.deactivate();
+      const id = b.closest('[data-shot]').dataset.shot, sh = findShot(id);
+      const no = b.closest('[data-shot]').querySelector('.shotno').textContent;
+      return openSketch(sh, `镜头 ${no}`);
+    }
+    case 'shot-up': case 'shot-down': {
+      const id = b.closest('[data-shot]').dataset.shot, arr = p.board.shots, i = arr.findIndex(x => x.id === id), sid = arr[i].sceneId;
+      let j = i; const d = a === 'shot-up' ? -1 : 1;
+      do { j += d; } while (j >= 0 && j < arr.length && arr[j].sceneId !== sid);
+      if (j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]]; touch(); return renderBoard();
+    }
+    case 'shot-dup': {
+      const id = b.closest('[data-shot]').dataset.shot, arr = p.board.shots, i = arr.findIndex(x => x.id === id);
+      arr.splice(i + 1, 0, Object.assign({}, arr[i], {id: uid(), done: false})); touch(); return renderBoard();
+    }
+    case 'shot-del': {
+      const id = b.closest('[data-shot]').dataset.shot, sh = findShot(id);
+      if ((sh.sketch || sh.desc) && !(await confirmBox('删除这个镜头？', '草图和描述会一起删掉。', '删除', true))) return;
+      p.board.shots = p.board.shots.filter(x => x.id !== id); touch(); return renderBoard();
+    }
+    case 'day-add': addDay(); touch(); renderSchedule(); window.scrollTo(0, document.body.scrollHeight); return;
+    case 'day-up': case 'day-down': {
+      const id = b.closest('[data-day]').dataset.day, arr = p.schedule.days, i = arr.findIndex(d => d.id === id), j = i + (a === 'day-up' ? -1 : 1);
+      if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; touch(); return renderSchedule();
+    }
+    case 'day-del': {
+      const id = b.closest('[data-day]').dataset.day, d = findDay(id);
+      if ((d.items.length || d.loc || d.note) && !(await confirmBox('删除这个拍摄日？', '排在这天的场次会回到「未排期」。', '删除', true))) return;
+      p.schedule.days = p.schedule.days.filter(x => x.id !== id); touch(); return renderSchedule();
+    }
+    case 'item-up': case 'item-down': {
+      const st = b.closest('[data-sid]'), d = findDay(st.dataset.day), i = d.items.findIndex(x => x.sceneId === st.dataset.sid), j = i + (a === 'item-up' ? -1 : 1);
+      if (j < 0 || j >= d.items.length) return; [d.items[i], d.items[j]] = [d.items[j], d.items[i]]; touch(); return renderSchedule();
+    }
+    case 'item-remove': removeItem(b.closest('[data-sid]').dataset.sid); touch(); return renderSchedule();
+    case 'do-print': return PREVIEW ? toast(PREVIEW_MSG) : window.print();
+  }
+});
+document.addEventListener('change', async e => {
+  const t = e.target, p = S.cur;
+  if (p && t.dataset.bind && t.tagName === 'SELECT') return applyBind(t);
+  if (t.matches('[data-mod]')) {
+    p.modules[t.dataset.mod] = t.checked; p.mode = (p.modules.setting || p.modules.board || p.modules.schedule) ? 'full' : 'simple';
+    touch(); renderShell('overview'); return renderOverview();
+  }
+  if (t.matches('[data-po]')) { S.po[t.dataset.po] = t.checked; return renderPrint(location.hash.split('/')[4] || 'script'); }
+  const a = t.dataset.act; if (!a) return;
+  if (a === 'paper') { p.paper = t.value; touch(); return renderPrint(location.hash.split('/')[4] || 'script'); }
+  if (a === 'board-filter') { S.boardFilter = t.value; return renderBoard(); }
+  if (a === 'shot-move') { if (!t.value) return; const sh = findShot(t.closest('[data-shot]').dataset.shot); sh.sceneId = t.value; touch(); return renderBoard(); }
+  if (a === 'item-add' || a === 'item-move') {
+    if (!t.value) return;
+    const sid = t.closest('[data-sid]').dataset.sid;
+    const d = t.value === '__new' ? addDay() : findDay(t.value);
+    const old = p.schedule.days.flatMap(x => x.items).find(i => i.sceneId === sid);
+    removeItem(sid); d.items.push({sceneId: sid, done: old ? old.done : false}); touch(); return renderSchedule();
+  }
+  if (a === 'item-done') {
+    const st = t.closest('[data-sid]'), d = findDay(st.dataset.day), it = d.items.find(x => x.sceneId === st.dataset.sid);
+    it.done = t.checked; touch(); return renderSchedule();
+  }
+});
+function applyBind(t) {
+  const p = S.cur, path = t.dataset.bind.split('.'); let o = p;
+  for (let i = 0; i < path.length - 1; i++) o = o[path[i]];
+  const k = path[path.length - 1];
+  if (o[k] === t.value) return;
+  o[k] = t.value; touch();
+  if (t.dataset.bind === 'title') { const pt = $('#ptitle'); if (pt) pt.textContent = t.value || '未命名项目'; document.title = (t.value || '未命名项目') + ' · 剧本工坊'; }
+  if (t.dataset.bind === 'aspect' && S.view === 'board') renderBoard();
+}
+document.addEventListener('input', e => {
+  const t = e.target, p = S.cur; if (!p) return;
+  if (t.matches('textarea.autogrow, .tbl textarea, .sf textarea, .sl textarea')) autogrow(t);
+  if (t.dataset.bind) return applyBind(t);
+  const row = t.closest('[data-coll]');
+  if (row && t.dataset.f) {
+    const it = p.setting[row.dataset.coll].find(x => x.id === row.dataset.id);
+    if (it) {
+      it[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; touch();
+      if (row.dataset.coll === 'characters' && t.dataset.f === 'name') {
+        const n = cleanName(t.value), num = $('.num', row);
+        if (num) num.textContent = n ? `出场 ${analyze(p).scenes.filter(s => s.chars.includes(n)).length} 场` : '';
+      }
+    }
+    return;
+  }
+  const sh = t.closest('[data-shot]');
+  if (sh && t.dataset.f) { const s = findShot(sh.dataset.shot); if (s) { s[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.f === 'done') sh.classList.toggle('done', t.checked); touch(); } return; }
+  const dy = t.closest('[data-day]');
+  if (dy && t.dataset.df) { const d = findDay(dy.dataset.day); if (d) { d[t.dataset.df] = t.value; touch(); } }
+});
+// 镜头表：回车跳到下一行同一格，最后一行回车自动加镜头
+document.addEventListener('keydown', e => {
+  if (S.view !== 'board' || S.boardView !== 'list') return;
+  const t = e.target;
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229 || !t.dataset || !t.dataset.f || t.type === 'checkbox' || !t.closest('.sl')) return;
+  e.preventDefault();
+  const tr = t.closest('tr'), nx = tr.nextElementSibling;
+  if (nx && nx.dataset.shot) { const f = nx.querySelector(`[data-f="${t.dataset.f}"]`); if (f) { f.focus(); f.select && f.select(); } return; }
+  const cur = findShot(tr.dataset.shot); if (!cur) return;
+  const arr = S.cur.board.shots, ns = newShot(cur.sceneId);
+  arr.splice(arr.indexOf(cur) + 1, 0, ns); touch(); renderBoard();
+  const f = $(`.sl [data-shot="${ns.id}"] [data-f="${t.dataset.f}"]`); f && f.focus();
+});
+document.addEventListener('pointerdown', e => {
+  const it = e.target.closest('#ac-pop [data-ac]'); if (!it) return;
+  e.preventDefault(); ED.acAccept(+it.dataset.ac, false);
+});
+document.addEventListener('selectionchange', () => { if (S.view === 'script') ED.onSel(); });
+addEventListener('resize', () => { if (S.view === 'script') fitPaper(); if (S.view === 'print') fitSheets(S.printW || 8.5); });
+addEventListener('hashchange', route);
+const flushNow = () => { if (S.view === 'script' && ED.root) ED.sync(); if (S.view === 'board') SH.commit(); if (S.pending) flushSave(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNow(); });
+addEventListener('pagehide', flushNow);
+addEventListener('beforeunload', flushNow);
+addEventListener('beforeprint', () => { const s = $('#sheets'); if (s) s.style.zoom = ''; });
+addEventListener('afterprint', () => { if (S.view === 'print') fitSheets(S.printW || 8.5); });
+
+async function init() {
+  let early = null; try { early = localStorage.getItem('juben:theme'); } catch (e) {}
+  applyTheme(early || 'light');
+  await Store.init();
+  const th = await Store.getMeta('theme'); if (th && th !== themePref) applyTheme(th);
+  const bv = await Store.getMeta('boardView'); if (['cards', 'sheet', 'list'].includes(bv)) S.boardView = bv;
+  await route();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js');
+      let had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('已更新到新版本，重新打开后生效'); had = true; });
+      reg.update && reg.update();
+    } catch (e) {}
+  }
+}
+init();
+})();
+
+</script>
+</body>
+</html>
